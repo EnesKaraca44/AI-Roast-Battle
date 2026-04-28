@@ -93,9 +93,20 @@ Bu uygulama, **Gemini API Key**'i asla istemci tarafında (kodun içinde) tutmaz
 
 ## 📸 Ekran Görüntüleri
 
-| Giriş Ekranı | Karakter Seçimi | Roast Sonucu |
-| :---: | :---: | :---: |
-| ![Splash](https://via.placeholder.com/200x400?text=Giris) | ![Characters](https://via.placeholder.com/200x400?text=Karakterler) | ![Result](https://via.placeholder.com/200x400?text=Sonuc) |
+<p align="center">
+  <table border="0">
+    <tr>
+      <td align="center"><b>Giriş Ekranı</b></td>
+      <td align="center"><b>Karakter Seçimi</b></td>
+      <td align="center"><b>Roast Sonucu</b></td>
+    </tr>
+    <tr>
+      <td><img src="https://via.placeholder.com/300x600?text=Giris+Ekrani" width="250"></td>
+      <td><img src="https://via.placeholder.com/300x600?text=Karakter+Secimi" width="250"></td>
+      <td><img src="https://via.placeholder.com/300x600?text=Roast+Sonucu" width="250"></td>
+    </tr>
+  </table>
+</p>
 
 ---
 
