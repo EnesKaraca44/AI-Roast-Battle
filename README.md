@@ -1,4 +1,4 @@
-# 📸 Kapak Olsun (AI Roast Battle) 🎤
+<img width="362" height="797" alt="image" src="https://github.com/user-attachments/assets/249c8394-85cb-4654-9e72-d7eff82b6cfd" /># 📸 Kapak Olsun (AI Roast Battle) 🎤
 
 > **"Gerçekler Can Yakar!"**
 
@@ -95,7 +95,11 @@ Bu uygulama, **Gemini API Key**'i asla istemci tarafında (kodun içinde) tutmaz
 
 | Giriş Ekranı | Karakter Seçimi | Roast Sonucu |
 | :---: | :---: | :---: |
-| ![Splash](https://via.placeholder.com/200x400?text=Giris) | ![Characters](https://via.placeholder.com/200x400?text=Karakterler) | ![Result](https://via.placeholder.com/200x400?text=Sonuc) |
+| <img width="350" height="785" alt="image" src="https://github.com/user-attachments/assets/41a5da6c-bd34-4d2f-add9-e9c4b05d337b" />
+
+ |<img width="362" height="797" alt="Ekran görüntüsü 2026-04-28 115902" src="https://github.com/user-attachments/assets/f0c83c77-a991-4fe6-a37a-040b755417f4" />
+ | <img width="342" height="659" alt="Ekran görüntüsü 2026-03-31 121103" src="https://github.com/user-attachments/assets/b8789b9d-e0bd-4032-89fc-57aae6b39ffc" />
+ |
 
 ---
 
