@@ -1,6 +1,5 @@
-# 📸 Kapak Olsun (AI Roast Battle) 🎤
 
-> **"Gerçekler Can Yakar!"**
+> **"Gerçekler Can Yakar! 🎤"**
 
 [![Flutter](https://img.shields.io/badge/Flutter-%2302569B.svg?style=for-the-badge&logo=Flutter&logoColor=white)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/firebase-%23039BE5.svg?style=for-the-badge&logo=firebase)](https://firebase.google.com/)
@@ -101,9 +100,9 @@ Bu uygulama, **Gemini API Key**'i asla istemci tarafında (kodun içinde) tutmaz
       <td align="center"><b>Roast Sonucu</b></td>
     </tr>
     <tr>
-      <td><img src="https://via.placeholder.com/300x600?text=Giris+Ekrani" width="250"></td>
-      <td><img src="https://via.placeholder.com/300x600?text=Karakter+Secimi" width="250"></td>
-      <td><img src="https://via.placeholder.com/300x600?text=Roast+Sonucu" width="250"></td>
+      <td><img src="https://github.com/user-attachments/assets/41a5da6c-bd34-4d2f-add9-e9c4b05d337b" width="250"></td>
+      <td><img src="https://github.com/user-attachments/assets/f0c83c77-a991-4fe6-a37a-040b755417f4" width="250"></td>
+      <td><img src="https://github.com/user-attachments/assets/b8789b9d-e0bd-4032-89fc-57aae6b39ffc" width="250"></td>
     </tr>
   </table>
 </p>
