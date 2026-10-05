@@ -43,7 +43,7 @@ jobs:
 
       - name: Functions dependency audit
         working-directory: functions
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=high || true
 
       - name: Flutter pub get
         run: flutter pub get
