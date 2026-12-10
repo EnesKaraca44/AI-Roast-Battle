@@ -42,6 +42,46 @@ class BolumBasligi extends StatelessWidget {
   }
 }
 
+/// [BolumBasligi] yanında kullanılan kompakt metin aksiyonu
+/// ("Tümünü gör", "Rastgele" gibi). Küçük büyük-harf etiketle orantılı durur.
+class BaslikAksiyonu extends StatelessWidget {
+  final String metin;
+  final VoidCallback onTap;
+  final IconData? ikon;
+
+  const BaslikAksiyonu({
+    super.key,
+    required this.metin,
+    required this.onTap,
+    this.ikon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final renk =
+        context.karanlikMi
+            ? UygulamaRenkleri.anaRenkAcik
+            : UygulamaRenkleri.anaRenk;
+    final stil = TextButton.styleFrom(
+      foregroundColor: renk,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2),
+      minimumSize: const Size(0, 36),
+      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.tamRadius),
+    );
+    if (ikon == null) {
+      return TextButton(style: stil, onPressed: onTap, child: Text(metin));
+    }
+    return TextButton.icon(
+      style: stil,
+      onPressed: onTap,
+      icon: Icon(ikon, size: 16),
+      label: Text(metin),
+    );
+  }
+}
+
 /// Sekme sayfalarının üst kısmındaki büyük başlık.
 class SayfaBasligi extends StatelessWidget {
   final String baslik;

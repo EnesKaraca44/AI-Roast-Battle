@@ -9,6 +9,7 @@ import '../../../cekirdek/tasarim/bolum_basligi.dart';
 import '../../../cekirdek/tasarim/bos_ekran.dart';
 import '../../../cekirdek/tasarim/tokenlar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../kapsayici/sunum/ana_kapsayici_sayfa.dart';
 import '../is_mantigi/vitrin_cubiti.dart';
 import '../is_mantigi/vitrin_durum.dart';
 import 'bilesenler/vitrin_karti.dart';
@@ -85,7 +86,20 @@ class _VitrinSayfasiState extends State<VitrinSayfasi> {
                           child: BosEkran(
                             ikon: Icons.emoji_events_outlined,
                             renk: UygulamaRenkleri.altin,
-                            baslik: l10n.vitrinBosDurum,
+                            baslik: l10n.vitrinBosBaslik,
+                            aciklama: l10n.vitrinBosAciklama,
+                            aksiyon: SizedBox(
+                              width: 240,
+                              child: AppButon(
+                                metin: l10n.vitrinBosAksiyon,
+                                ikon: Icons.local_fire_department_rounded,
+                                onTap:
+                                    () => AnaKapsayiciSayfa.sekmeyeGit(
+                                      context,
+                                      0,
+                                    ),
+                              ),
+                            ),
                           ),
                         );
                       }
@@ -185,7 +199,11 @@ class _IskeletListe extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  YuklemeIskeleti(genislik: 40, yukseklik: 40, kenarYaricap: 20),
+                  YuklemeIskeleti(
+                    genislik: 40,
+                    yukseklik: 40,
+                    kenarYaricap: 20,
+                  ),
                   SizedBox(width: AppSpacing.sm),
                   YuklemeIskeleti(genislik: 140, yukseklik: 14),
                 ],

@@ -87,7 +87,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get vitrinAltBaslik => 'Topluluğun en iyi kapakları';
 
   @override
-  String get vitrinBosDurum => 'Henüz paylaşılan kapak yok.\nİlk paylaşan sen ol!';
+  String get vitrinBosBaslik => 'Henüz paylaşılan kapak yok';
+
+  @override
+  String get vitrinBosAciklama => 'Onur Tablosu\'nda yerini al: ilk kapağını yap ve toplulukla paylaş.';
+
+  @override
+  String get vitrinBosAksiyon => 'İlk Kapağı Yap';
 
   @override
   String get vitrinTekrarDene => 'Tekrar Dene';

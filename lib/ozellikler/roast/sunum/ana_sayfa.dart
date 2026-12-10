@@ -293,17 +293,14 @@ class _AnaSayfaState extends State<AnaSayfa> {
                             sag: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                TextButton.icon(
-                                  onPressed: _rastgeleKarakter,
-                                  icon: const Icon(
-                                    Icons.casino_outlined,
-                                    size: 18,
-                                  ),
-                                  label: Text(l10n.anaRastgele),
+                                BaslikAksiyonu(
+                                  metin: l10n.anaRastgele,
+                                  ikon: Icons.casino_outlined,
+                                  onTap: _rastgeleKarakter,
                                 ),
-                                TextButton(
-                                  onPressed: _tumKarakterleriGoster,
-                                  child: Text(l10n.anaTumunuGor),
+                                BaslikAksiyonu(
+                                  metin: l10n.anaTumunuGor,
+                                  onTap: _tumKarakterleriGoster,
                                 ),
                               ],
                             ),
@@ -313,29 +310,47 @@ class _AnaSayfaState extends State<AnaSayfa> {
                       SliverToBoxAdapter(
                         child: SizedBox(
                           height: 142,
-                          child: ListView.separated(
-                            controller: _karuselKontrol,
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.lg - 4,
-                              vertical: AppSpacing.xxs,
+                          // Kenarlarda yumuşak geçiş: kartlar ekran kenarında
+                          // aniden kesilmek yerine solarak kaybolur.
+                          child: ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback:
+                                (r) => const LinearGradient(
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black,
+                                    Colors.black,
+                                    Colors.transparent,
+                                  ],
+                                  stops: [0, 0.04, 0.88, 1],
+                                ).createShader(r),
+                            child: ListView.separated(
+                              controller: _karuselKontrol,
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.lg - 4,
+                                vertical: AppSpacing.xxs,
+                              ),
+                              physics: const BouncingScrollPhysics(),
+                              itemCount:
+                                  UygulamaMetinleri.tumKarakterler.length,
+                              separatorBuilder:
+                                  (_, __) =>
+                                      const SizedBox(width: AppSpacing.sm),
+                              itemBuilder: (context, index) {
+                                final k =
+                                    UygulamaMetinleri.tumKarakterler[index];
+                                return KarakterKarti(
+                                  isim: k,
+                                  genislik: _karuselKartGenislik,
+                                  secili: _seciliKarakter == k,
+                                  onTap: () {
+                                    Haptik.selectionClick();
+                                    _karakterSec(k);
+                                  },
+                                );
+                              },
                             ),
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: UygulamaMetinleri.tumKarakterler.length,
-                            separatorBuilder:
-                                (_, __) => const SizedBox(width: AppSpacing.sm),
-                            itemBuilder: (context, index) {
-                              final k = UygulamaMetinleri.tumKarakterler[index];
-                              return KarakterKarti(
-                                isim: k,
-                                genislik: _karuselKartGenislik,
-                                secili: _seciliKarakter == k,
-                                onTap: () {
-                                  Haptik.selectionClick();
-                                  _karakterSec(k);
-                                },
-                              );
-                            },
                           ),
                         ),
                       ),
@@ -785,8 +800,7 @@ class _SimulasyonKarti extends StatelessWidget {
           Icon(
             Icons.science_outlined,
             size: 20,
-            color:
-                simulasyon ? UygulamaRenkleri.uyari : context.metinIkincil,
+            color: simulasyon ? UygulamaRenkleri.uyari : context.metinIkincil,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -846,10 +860,9 @@ class _SonKapaklar extends StatelessWidget {
                   BolumBasligi(
                     l10n.anaSonKapaklar,
                     padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                    sag: TextButton(
-                      onPressed:
-                          () => AnaKapsayiciSayfa.sekmeyeGit(context, 2),
-                      child: Text(l10n.anaTumunuGor),
+                    sag: BaslikAksiyonu(
+                      metin: l10n.anaTumunuGor,
+                      onTap: () => AnaKapsayiciSayfa.sekmeyeGit(context, 2),
                     ),
                   ),
                   for (final r in liste.take(3)) ...[
@@ -1062,14 +1075,12 @@ class _BaglamSayfasiState extends State<_BaglamSayfasi> {
                       ? Icons.auto_awesome_rounded
                       : Icons.local_fire_department_rounded,
               renk: renk,
-              onTap:
-                  () => Navigator.pop(context, _sonuc(detayli: true)),
+              onTap: () => Navigator.pop(context, _sonuc(detayli: true)),
             ),
             const SizedBox(height: AppSpacing.xs),
             Center(
               child: TextButton(
-                onPressed:
-                    () => Navigator.pop(context, _sonuc(detayli: false)),
+                onPressed: () => Navigator.pop(context, _sonuc(detayli: false)),
                 child: Text(
                   l10n.anaBaglamBosver,
                   style: TextStyle(color: context.metinIkincil),
@@ -1110,7 +1121,11 @@ class _ModSecici extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(ikon, size: 18, color: aktif ? renk : context.metinIkincil),
+                Icon(
+                  ikon,
+                  size: 18,
+                  color: aktif ? renk : context.metinIkincil,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   metin,

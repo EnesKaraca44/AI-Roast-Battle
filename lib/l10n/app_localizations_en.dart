@@ -87,7 +87,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vitrinAltBaslik => 'The community\'s best roasts';
 
   @override
-  String get vitrinBosDurum => 'Nothing has been shared yet.\nBe the first!';
+  String get vitrinBosBaslik => 'Nothing shared yet';
+
+  @override
+  String get vitrinBosAciklama => 'Claim your spot: make your first roast and share it with the community.';
+
+  @override
+  String get vitrinBosAksiyon => 'Make the First Roast';
 
   @override
   String get vitrinTekrarDene => 'Try Again';

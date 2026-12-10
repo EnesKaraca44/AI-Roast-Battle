@@ -35,7 +35,8 @@ class UygulamaTemasi {
         karanlik ? UygulamaRenkleri.yuzey : UygulamaRenkleri.acikYuzey;
     final yuzeyAcik =
         karanlik ? UygulamaRenkleri.yuzeyAcik : UygulamaRenkleri.acikYuzeyAcik;
-    final cizgi = karanlik ? UygulamaRenkleri.cizgi : UygulamaRenkleri.acikCizgi;
+    final cizgi =
+        karanlik ? UygulamaRenkleri.cizgi : UygulamaRenkleri.acikCizgi;
     final metin =
         karanlik
             ? UygulamaRenkleri.metinBirincil
@@ -143,7 +144,13 @@ class UygulamaTemasi {
         },
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        // İçerik altına kaydığında başlık okunaklı kalsın diye yarı opak zemin.
+        backgroundColor: WidgetStateColor.resolveWith(
+          (s) =>
+              s.contains(WidgetState.scrolledUnder)
+                  ? arkaPlan.withValues(alpha: 0.94)
+                  : Colors.transparent,
+        ),
         surfaceTintColor: Colors.transparent,
         foregroundColor: metin,
         elevation: 0,
@@ -193,7 +200,10 @@ class UygulamaTemasi {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: karanlik ? UygulamaRenkleri.anaRenkAcik : UygulamaRenkleri.anaRenk,
+          foregroundColor:
+              karanlik
+                  ? UygulamaRenkleri.anaRenkAcik
+                  : UygulamaRenkleri.anaRenk,
           shape: butonSekli,
           textStyle: butonMetni,
         ),
@@ -275,10 +285,7 @@ class UygulamaTemasi {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) =>
-              s.contains(WidgetState.selected)
-                  ? Colors.white
-                  : metinIkincil,
+          (s) => s.contains(WidgetState.selected) ? Colors.white : metinIkincil,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) =>
@@ -287,8 +294,7 @@ class UygulamaTemasi {
                   : yuzeyAcik,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
-          (s) =>
-              s.contains(WidgetState.selected) ? Colors.transparent : cizgi,
+          (s) => s.contains(WidgetState.selected) ? Colors.transparent : cizgi,
         ),
       ),
       checkboxTheme: CheckboxThemeData(
@@ -337,7 +343,9 @@ class UygulamaTemasi {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor:
-            karanlik ? UygulamaRenkleri.yuzeyUst : UygulamaRenkleri.acikMetinBirincil,
+            karanlik
+                ? UygulamaRenkleri.yuzeyUst
+                : UygulamaRenkleri.acikMetinBirincil,
         contentTextStyle: GoogleFonts.plusJakartaSans(
           color: Colors.white,
           fontWeight: FontWeight.w600,
@@ -347,7 +355,10 @@ class UygulamaTemasi {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: karanlik ? UygulamaRenkleri.yuzeyUst : UygulamaRenkleri.acikMetinBirincil,
+          color:
+              karanlik
+                  ? UygulamaRenkleri.yuzeyUst
+                  : UygulamaRenkleri.acikMetinBirincil,
           borderRadius: AppRadius.smRadius,
         ),
         textStyle: GoogleFonts.plusJakartaSans(

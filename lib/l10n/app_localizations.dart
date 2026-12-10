@@ -251,11 +251,23 @@ abstract class AppLocalizations {
   /// **'Topluluğun en iyi kapakları'**
   String get vitrinAltBaslik;
 
-  /// No description provided for @vitrinBosDurum.
+  /// No description provided for @vitrinBosBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'Henüz paylaşılan kapak yok.\nİlk paylaşan sen ol!'**
-  String get vitrinBosDurum;
+  /// **'Henüz paylaşılan kapak yok'**
+  String get vitrinBosBaslik;
+
+  /// No description provided for @vitrinBosAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onur Tablosu\'nda yerini al: ilk kapağını yap ve toplulukla paylaş.'**
+  String get vitrinBosAciklama;
+
+  /// No description provided for @vitrinBosAksiyon.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk Kapağı Yap'**
+  String get vitrinBosAksiyon;
 
   /// No description provided for @vitrinTekrarDene.
   ///

@@ -140,18 +140,53 @@ class _YuzenNavBar extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
-            children: List.generate(sekmeler.length, (i) {
-              final s = sekmeler[i];
-              final aktif = i == secili;
-              return Expanded(
-                child: _NavOgesi(
-                  sekme: s,
-                  aktif: aktif,
-                  onTap: () => onSec(i),
+          child: Stack(
+            children: [
+              // Seçili sekmenin arkasında kayan tek gösterge.
+              AnimatedAlign(
+                alignment: Alignment(
+                  sekmeler.length < 2
+                      ? 0
+                      : -1 + 2 * secili / (sekmeler.length - 1),
+                  0,
                 ),
-              );
-            }),
+                duration: AppMotion.yavas,
+                curve: Curves.easeOutQuint,
+                child: FractionallySizedBox(
+                  widthFactor: 1 / sekmeler.length,
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: AppRadius.tamRadius,
+                        color: UygulamaRenkleri.anaRenk.withValues(
+                          alpha: karanlik ? 0.18 : 0.12,
+                        ),
+                        border: Border.all(
+                          color: UygulamaRenkleri.anaRenk.withValues(
+                            alpha: 0.22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: List.generate(sekmeler.length, (i) {
+                  final s = sekmeler[i];
+                  final aktif = i == secili;
+                  return Expanded(
+                    child: _NavOgesi(
+                      sekme: s,
+                      aktif: aktif,
+                      onTap: () => onSec(i),
+                    ),
+                  );
+                }),
+              ),
+            ],
           ),
         ),
       ),
@@ -184,17 +219,7 @@ class _NavOgesi extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.standart,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.tamRadius,
-            color:
-                aktif
-                    ? UygulamaRenkleri.anaRenk.withValues(alpha: 0.16)
-                    : Colors.transparent,
-          ),
+        child: SizedBox.expand(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
