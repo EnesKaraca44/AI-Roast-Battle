@@ -11,9 +11,11 @@ import 'package:ai_roast_battle/cekirdek/servisler/istatistik_servisi.dart';
 import 'package:ai_roast_battle/cekirdek/servisler/gecmis_servisi.dart';
 import 'package:ai_roast_battle/cekirdek/servisler/baglanti_servisi.dart';
 import 'package:ai_roast_battle/cekirdek/is_mantigi/ayarlar_cubiti.dart';
+import 'package:ai_roast_battle/cekirdek/sabitler/tipler.dart';
 
 class _MockRoastServisi implements RoastServisi {
   bool hataDondur = false;
+  Object? firlatilacakHata;
 
   @override
   Stream<String> roastUret({
@@ -25,6 +27,7 @@ class _MockRoastServisi implements RoastServisi {
     String? sinirBozucuOzellik,
     String? sir,
   }) async* {
+    if (firlatilacakHata != null) throw firlatilacakHata!;
     if (hataDondur) throw Exception('Test hatasi');
     yield 'Test roast metni';
   }
@@ -59,7 +62,9 @@ void main() {
   late Directory hiveTestDir;
 
   setUpAll(() async {
-    hiveTestDir = await Directory.systemTemp.createTemp('hive_roast_cubit_test_');
+    hiveTestDir = await Directory.systemTemp.createTemp(
+      'hive_roast_cubit_test_',
+    );
     Hive.init(hiveTestDir.path);
     await Hive.openBox('roast_gecmis');
   });
@@ -75,7 +80,15 @@ void main() {
     gecmisServisi = GecmisServisi();
     baglantiServisi = _MockBaglantiServisi();
     ayarlarCubiti = AyarlarCubiti(prefs);
-    cubit = RoastCubiti(mockServisi, sahteServisi, olayIzleme, gecmisServisi, baglantiServisi, istatistikServisi, ayarlarCubiti);
+    cubit = RoastCubiti(
+      mockServisi,
+      sahteServisi,
+      olayIzleme,
+      gecmisServisi,
+      baglantiServisi,
+      istatistikServisi,
+      ayarlarCubiti,
+    );
   });
 
   tearDown(() => cubit.close());
@@ -99,11 +112,7 @@ void main() {
     final tempDir = Directory.systemTemp.createTempSync();
     final tempFile = File('${tempDir.path}/test.jpg')..writeAsBytesSync([0]);
 
-    await cubit.roastUret(
-      fotograf: tempFile,
-      karakter: 'Alayci',
-      mod: 'roast',
-    );
+    await cubit.roastUret(fotograf: tempFile, karakter: 'Alayci', mod: 'roast');
 
     expect(cubit.state, isA<RoastBasarili>());
     // expect(await gecmisServisi.kayitSayisi, 1); // Hive mock needs manual setup if used
@@ -117,13 +126,27 @@ void main() {
     final tempDir = Directory.systemTemp.createTempSync();
     final tempFile = File('${tempDir.path}/test.jpg')..writeAsBytesSync([0]);
 
-    await cubit.roastUret(
-      fotograf: tempFile,
-      karakter: 'Alayci',
-      mod: 'roast',
-    );
+    await cubit.roastUret(fotograf: tempFile, karakter: 'Alayci', mod: 'roast');
 
     expect(cubit.state, isA<RoastHata>());
+
+    tempDir.deleteSync(recursive: true);
+  });
+
+  test('servis hatasinin tipi RoastHata durumuna aktarilir', () async {
+    mockServisi.firlatilacakHata = const RoastServisHatasi(
+      RoastHataTipi.servisYogun,
+      'HTTP 503 UNAVAILABLE: The model is overloaded.',
+    );
+
+    final tempDir = Directory.systemTemp.createTempSync();
+    final tempFile = File('${tempDir.path}/test.jpg')..writeAsBytesSync([0]);
+
+    await cubit.roastUret(fotograf: tempFile, karakter: 'Alayci', mod: 'roast');
+
+    final durum = cubit.state;
+    expect(durum, isA<RoastHata>());
+    expect((durum as RoastHata).tip, RoastHataTipi.servisYogun);
 
     tempDir.deleteSync(recursive: true);
   });

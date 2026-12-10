@@ -146,10 +146,7 @@ class _SavasHazirlikSayfasiState extends State<SavasHazirlikSayfasi> {
         if (durum is SavasHata) {
           DurumBanner.goster(
             context,
-            mesaj: UygulamaMetinleri.hataMesaji(
-              durum.tip,
-              ekMesaj: durum.mesaj,
-            ),
+            mesaj: UygulamaMetinleri.hataMesaji(durum.tip),
             tip: DurumBannerTip.hata,
           );
         } else if (durum is SavasBasarili) {

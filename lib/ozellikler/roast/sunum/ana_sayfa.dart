@@ -232,7 +232,7 @@ class _AnaSayfaState extends State<AnaSayfa> {
     if (durum is RoastHata) {
       DurumBanner.goster(
         context,
-        mesaj: UygulamaMetinleri.hataMesaji(durum.tip, ekMesaj: durum.mesaj),
+        mesaj: UygulamaMetinleri.hataMesaji(durum.tip),
         tip: DurumBannerTip.hata,
       );
     } else if (durum is RoastFotografSecildi) {

@@ -201,7 +201,9 @@ class UygulamaMetinleri {
   }
 
   // Hata Mesajları
-  static String hataMesaji(RoastHataTipi tip, {String? ekMesaj}) {
+  /// Hata tipine karşılık gelen kullanıcı dostu mesaj. Teknik ayrıntılar
+  /// (HTTP kodları, ham istisna metni) bilerek kullanıcıya gösterilmez.
+  static String hataMesaji(RoastHataTipi tip) {
     switch (tip) {
       case RoastHataTipi.baglanti:
         return "İnternet bağlantısı yok veya zayıf. Lütfen kontrol edin.";
@@ -213,10 +215,12 @@ class UygulamaMetinleri {
         return "İçerik güvenlik filtresine takıldı. Farklı bir fotoğraf deneyin.";
       case RoastHataTipi.apiHatasi:
         return "Yapay zeka servisinde bir sorun oluştu. Lütfen az sonra tekrar dene.";
+      case RoastHataTipi.servisYogun:
+        return "Yapay zeka şu an çok yoğun. Birkaç saniye sonra tekrar dene.";
       case RoastHataTipi.fotografSecimi:
         return "Fotoğraf seçilirken bir hata oluştu veya seçim iptal edildi.";
       case RoastHataTipi.bilinmeyen:
-        return ekMesaj ?? "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.";
+        return "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.";
     }
   }
 }

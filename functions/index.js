@@ -14,6 +14,11 @@ const RATE_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE || 20);
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 45 * 1000;
 const RATE_LIMIT_COLLECTION = 'rate_limits';
+// Gemini'nin geçici hataları (model aşırı yüklü, kota dalgalanması, 5xx).
+const RETRYABLE_UPSTREAM_STATUSES = new Set([429, 500, 502, 503]);
+const UPSTREAM_RETRY_DELAYS_MS = [1000, 2500];
+// Function'ın 60 sn varsayılan süresini aşmamak için toplam üst sınır.
+const UPSTREAM_TOTAL_BUDGET_MS = 50 * 1000;
 const firestore = admin.firestore();
 
 function setCors(req, res) {
@@ -92,6 +97,58 @@ function resolveRateLimitState({ windowStartMs, count, now }) {
     windowStartMs: nextWindowStartMs,
     count: nextCount,
   };
+}
+
+function shouldRetryUpstream(status) {
+  return RETRYABLE_UPSTREAM_STATUSES.has(status);
+}
+
+function summarizeUpstreamError(body) {
+  try {
+    const parsed = JSON.parse(body);
+    const err = parsed && parsed.error;
+    if (err && typeof err === 'object') {
+      return `${err.status || ''} ${err.message || ''}`.trim().slice(0, 300);
+    }
+  } catch (_) {
+    // JSON değilse ham gövdenin başını logla.
+  }
+  return String(body).slice(0, 300);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Gemini'yi çağırır; geçici hatalarda toplam süre bütçesi içinde tekrar dener.
+ * Son yanıtı `{ status, body }` olarak döndürür, zaman aşımında hata fırlatır.
+ */
+async function callGeminiWithRetry(url, payload, { fetchImpl = fetch, delays = UPSTREAM_RETRY_DELAYS_MS } = {}) {
+  const deadline = Date.now() + UPSTREAM_TOTAL_BUDGET_MS;
+  for (let attempt = 0; ; attempt++) {
+    const remaining = deadline - Date.now();
+    const response = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(Math.max(1000, Math.min(UPSTREAM_TIMEOUT_MS, remaining))),
+    });
+    const body = await response.text();
+    if (response.ok) return { status: response.status, body };
+
+    console.warn('Gemini upstream error', {
+      status: response.status,
+      attempt: attempt + 1,
+      detail: summarizeUpstreamError(body),
+    });
+
+    const delay = delays[attempt];
+    const canRetry =
+      shouldRetryUpstream(response.status) &&
+      delay !== undefined &&
+      deadline - Date.now() > delay + 5000;
+    if (!canRetry) return { status: response.status, body };
+    await sleep(delay);
+  }
 }
 
 async function isRateLimited(uid, now = Date.now()) {
@@ -193,24 +250,19 @@ exports.generateContent = onRequest(
       }
 
       const url = `https://generativelanguage.googleapis.com/v1/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-      let response;
+      let result;
       try {
-        response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-        });
+        result = await callGeminiWithRetry(url, payload);
       } catch (err) {
         if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+          console.warn('Gemini upstream timed out');
           res.status(504).json({ error: 'AI request timed out' });
           return;
         }
         throw err;
       }
 
-      const body = await response.text();
-      res.status(response.status).type('application/json').send(body);
+      res.status(result.status).type('application/json').send(result.body);
     } catch (error) {
       console.error('generateContent failed', error);
       res.status(500).json({ error: 'Proxy request failed' });
@@ -225,4 +277,7 @@ module.exports._internal = {
   resolveRateLimitState,
   UPSTREAM_TIMEOUT_MS,
   isRateLimited,
+  shouldRetryUpstream,
+  summarizeUpstreamError,
+  callGeminiWithRetry,
 };
