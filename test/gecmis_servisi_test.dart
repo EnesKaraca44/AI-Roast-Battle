@@ -86,4 +86,70 @@ void main() {
     await gecmisServisi.temizle();
     expect(await gecmisServisi.kayitSayisi, 0);
   });
+
+  test('favoriDegistir favori durumunu tersine cevirir ve kalici yapar', () async {
+    final roast = RoastModel(
+      id: 'fav1',
+      metin: 'Favori olacak',
+      karakter: 'Alayci',
+      mod: 'roast',
+      tarih: DateTime(2026, 4, 6),
+    );
+    await gecmisServisi.kaydet(roast);
+
+    final guncel = await gecmisServisi.favoriDegistir('fav1');
+    expect(guncel?.favori, isTrue);
+    expect((await gecmisServisi.tumGecmis()).single.favori, isTrue);
+
+    await gecmisServisi.favoriDegistir('fav1');
+    expect((await gecmisServisi.tumGecmis()).single.favori, isFalse);
+  });
+
+  test('sil yalnizca verilen kaydi siler', () async {
+    for (final id in ['a', 'b', 'c']) {
+      await gecmisServisi.kaydet(
+        RoastModel(
+          id: id,
+          metin: 'metin $id',
+          karakter: 'Alayci',
+          mod: 'roast',
+          tarih: DateTime(2026, 4, 6),
+        ),
+      );
+    }
+
+    await gecmisServisi.sil('b');
+
+    final kalan = (await gecmisServisi.tumGecmis()).map((r) => r.id).toSet();
+    expect(kalan, {'a', 'c'});
+  });
+
+  test('limit asildiginda favoriler korunur', () async {
+    await gecmisServisi.kaydet(
+      RoastModel(
+        id: 'korunan',
+        metin: 'en eski ama favori',
+        karakter: 'Alayci',
+        mod: 'roast',
+        tarih: DateTime(2026, 1, 1),
+        favori: true,
+      ),
+    );
+    for (var i = 0; i < 50; i++) {
+      await gecmisServisi.kaydet(
+        RoastModel(
+          id: 'r$i',
+          metin: 'metin $i',
+          karakter: 'Alayci',
+          mod: 'roast',
+          tarih: DateTime(2026, 2, 1).add(Duration(minutes: i)),
+        ),
+      );
+    }
+
+    final gecmis = await gecmisServisi.tumGecmis();
+    expect(gecmis.length, 50);
+    expect(gecmis.any((r) => r.id == 'korunan'), isTrue);
+    expect(gecmis.any((r) => r.id == 'r0'), isFalse);
+  });
 }

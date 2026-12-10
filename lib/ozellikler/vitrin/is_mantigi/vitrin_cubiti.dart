@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../veri/vitrin_gonderisi_model.dart';
 import '../../roast/veri/savas_model.dart';
 import '../../roast/veri/roast_model.dart';
 import 'vitrin_servisi.dart';

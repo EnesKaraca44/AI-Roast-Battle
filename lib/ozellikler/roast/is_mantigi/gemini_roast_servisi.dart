@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -9,10 +8,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'roast_servisi.dart';
 import '../../../cekirdek/sabitler/metinler.dart';
+import '../../../cekirdek/sabitler/tipler.dart';
 import '../veri/savas_model.dart';
 
 class GeminiRoastServisi implements RoastServisi {
-  static const String _proxyBaseUrl = String.fromEnvironment('ROAST_PROXY_BASE_URL');
+  static const String _proxyBaseUrl = String.fromEnvironment(
+    'ROAST_PROXY_BASE_URL',
+  );
   static DateTime? _sonTaniCalisma;
   static const Duration _taniCooldown = Duration(minutes: 5);
 
@@ -23,12 +25,171 @@ class GeminiRoastServisi implements RoastServisi {
     return Uri.parse('$_proxyBaseUrl/generateContent');
   }
 
+  /// Tek bir isteğin en fazla bekleneceği süre. Proxy Gemini'yi 45 sn sonra
+  /// keser; bu süre ağ gecikmesi için küçük bir pay bırakır.
+  static const Duration _istekZamanAsimi = Duration(seconds: 55);
+
+  /// Geçici hatalarda (model aşırı yüklü, 5xx, kısa ağ kopması) yeniden
+  /// denemeden önce beklenecek süreler. Uzunluğu = en fazla tekrar sayısı.
+  static const List<Duration> _tekrarBeklemeleri = [
+    Duration(milliseconds: 1500),
+    Duration(seconds: 3),
+  ];
+
+  /// Gemini'nin içeriği güvenlik gerekçesiyle kestiğini belirten nedenler.
+  static const Set<String> _guvenlikNedenleri = {
+    'SAFETY',
+    'PROHIBITED_CONTENT',
+    'BLOCKLIST',
+    'SPII',
+    'IMAGE_SAFETY',
+    'OTHER',
+  };
+
+  /// Proxy'ye isteği gönderir; geçici hatalarda kısa beklemeyle tekrar dener.
+  /// Başarılıysa Gemini'nin JSON yanıtını döndürür, aksi halde
+  /// [RoastServisHatasi] fırlatır.
+  Future<Map<String, dynamic>> _istekGonder(
+    Map<String, dynamic> payload,
+  ) async {
+    final govde = jsonEncode(payload);
+    for (var deneme = 0; ; deneme++) {
+      final sonDeneme = deneme >= _tekrarBeklemeleri.length;
+      try {
+        final response = await http
+            .post(_proxyUri, headers: await _headers(), body: govde)
+            .timeout(_istekZamanAsimi);
+        if (response.statusCode < 400) {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic>) return decoded;
+          throw const RoastServisHatasi(
+            RoastHataTipi.apiHatasi,
+            'API yaniti beklenen formatta degil',
+          );
+        }
+        final hata = _httpHatasi(response);
+        if (sonDeneme || !_tekrarDenenebilir(response)) throw hata;
+        debugPrint('Gemini gecici hata, tekrar deneniyor: $hata');
+      } on RoastServisHatasi {
+        rethrow;
+      } on TimeoutException catch (e) {
+        // Zaman aşımı zaten uzun sürdü; tekrar denemek toplam bekleme
+        // süresini kabul edilemez ölçüde uzatır.
+        throw RoastServisHatasi(RoastHataTipi.zamanAsimi, e.toString());
+      } on SocketException catch (e) {
+        if (sonDeneme) {
+          throw RoastServisHatasi(RoastHataTipi.baglanti, e.toString());
+        }
+      } on http.ClientException catch (e) {
+        if (sonDeneme) {
+          throw RoastServisHatasi(RoastHataTipi.baglanti, e.toString());
+        }
+      }
+      await Future.delayed(_tekrarBeklemeleri[deneme]);
+    }
+  }
+
+  /// 503 (model aşırı yüklü), 500/502 ve Gemini kotasından gelen 429 geçicidir.
+  /// Proxy'nin kendi dakikalık limiti (düz metin hata) tekrar denenmez.
+  bool _tekrarDenenebilir(http.Response response) {
+    final kod = response.statusCode;
+    if (kod == 500 || kod == 502 || kod == 503) return true;
+    if (kod == 429) return _hataGovdesi(response) is Map;
+    return false;
+  }
+
+  dynamic _hataGovdesi(http.Response response) {
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is Map ? decoded['error'] : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  RoastServisHatasi _httpHatasi(http.Response response) {
+    final kod = response.statusCode;
+    final hata = _hataGovdesi(response);
+    final detay =
+        hata is Map
+            ? 'HTTP $kod ${hata['status'] ?? ''}: ${hata['message'] ?? ''}'
+            : 'HTTP $kod: ${hata ?? response.body}';
+    final tip = switch (kod) {
+      // Sunucu tarafındaki günlük hak sınırı (proxy düz metin döndürür).
+      429 when hata == 'Daily limit reached' => RoastHataTipi.gunlukLimit,
+      429 || 503 => RoastHataTipi.servisYogun,
+      504 => RoastHataTipi.zamanAsimi,
+      _ => RoastHataTipi.apiHatasi,
+    };
+    return RoastServisHatasi(tip, detay.trim());
+  }
+
+  /// Gemini yanıtındaki metni birleştirir. İçerik güvenlik filtresine
+  /// takıldıysa veya boşsa anlamlı bir [RoastServisHatasi] fırlatır.
+  String _metniCikar(Map<String, dynamic> data) {
+    final engel =
+        (data['promptFeedback'] as Map<String, dynamic>?)?['blockReason'];
+    if (engel != null) {
+      throw RoastServisHatasi(
+        RoastHataTipi.guvenlikFiltresi,
+        'Istek engellendi: $engel',
+      );
+    }
+
+    final candidates = data['candidates'] as List<dynamic>? ?? const [];
+    if (candidates.isEmpty) {
+      throw const RoastServisHatasi(
+        RoastHataTipi.apiHatasi,
+        'Yanitta aday (candidate) yok',
+      );
+    }
+    final first = candidates.first as Map<String, dynamic>;
+    final content = first['content'] as Map<String, dynamic>? ?? const {};
+    final parts = content['parts'] as List<dynamic>? ?? const [];
+    final metin =
+        parts
+            .map(
+              (part) =>
+                  (part as Map<String, dynamic>)['text']?.toString() ?? '',
+            )
+            .join('')
+            .trim();
+    if (metin.isNotEmpty) return metin;
+
+    final neden = first['finishReason']?.toString() ?? 'bilinmiyor';
+    throw RoastServisHatasi(
+      _guvenlikNedenleri.contains(neden)
+          ? RoastHataTipi.guvenlikFiltresi
+          : RoastHataTipi.apiHatasi,
+      'Bos yanit (finishReason: $neden)',
+    );
+  }
+
+  /// Beklenmeyen hataları sınıflandırır; debug modda ağ teşhisini loglar.
+  Future<RoastServisHatasi> _hatayiSiniflandir(Object e) async {
+    if (e is RoastServisHatasi) return e;
+    final metin = e.toString();
+    final tip =
+        e is TimeoutException
+            ? RoastHataTipi.zamanAsimi
+            : (e is SocketException ||
+                e is http.ClientException ||
+                metin.contains('network-request-failed'))
+            ? RoastHataTipi.baglanti
+            : RoastHataTipi.apiHatasi;
+    final rapor = await _hataIcinTaniRaporu();
+    if (rapor.isNotEmpty) debugPrint(rapor);
+    return RoastServisHatasi(tip, metin);
+  }
+
   Future<String> _taniYurut() async {
     final sonuclar = <String>[];
-    
+
     // 1. DNS Kontrolü
     try {
-      final lookup = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 3));
+      final lookup = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 3));
       if (lookup.isNotEmpty && lookup[0].rawAddress.isNotEmpty) {
         sonuclar.add('✅ DNS Çözümleme: OK');
       }
@@ -39,22 +200,34 @@ class GeminiRoastServisi implements RoastServisi {
 
     // 2. SSL/HTTPS Kontrolü
     try {
-      await http.head(Uri.parse('https://firebase.google.com')).timeout(const Duration(seconds: 4));
+      await http
+          .head(Uri.parse('https://firebase.google.com'))
+          .timeout(const Duration(seconds: 4));
       sonuclar.add('✅ SSL/Firebase: OK');
     } catch (e) {
-      if (e is HandshakeException || e.toString().contains('SSL') || e.toString().contains('handshake')) {
-        sonuclar.add('❌ SSL Hatası: Handshake başarısız. Cihaz saati veya sertifika sorunu.');
+      if (e is HandshakeException ||
+          e.toString().contains('SSL') ||
+          e.toString().contains('handshake')) {
+        sonuclar.add(
+          '❌ SSL Hatası: Handshake başarısız. Cihaz saati veya sertifika sorunu.',
+        );
       } else {
-        sonuclar.add('❌ Bağlantı Hatası: ${e.toString().split(':').last.trim()}');
+        sonuclar.add(
+          '❌ Bağlantı Hatası: ${e.toString().split(':').last.trim()}',
+        );
       }
     }
 
     // 3. Proxy Kontrolü
     try {
-      final res = await http.head(Uri.parse(_proxyBaseUrl)).timeout(const Duration(seconds: 4));
+      final res = await http
+          .head(Uri.parse(_proxyBaseUrl))
+          .timeout(const Duration(seconds: 4));
       sonuclar.add('✅ Proxy: OK (${res.statusCode})');
     } catch (e) {
-      sonuclar.add('❌ Proxy Hatası: Sunucuya ulaşılamıyor veya bağlantı resetlendi.');
+      sonuclar.add(
+        '❌ Proxy Hatası: Sunucuya ulaşılamıyor veya bağlantı resetlendi.',
+      );
     }
 
     return '\n\nAĞ TANI RAPORU:\n${sonuclar.join('\n')}';
@@ -65,7 +238,8 @@ class GeminiRoastServisi implements RoastServisi {
       return '';
     }
     final simdi = DateTime.now();
-    if (_sonTaniCalisma != null && simdi.difference(_sonTaniCalisma!) < _taniCooldown) {
+    if (_sonTaniCalisma != null &&
+        simdi.difference(_sonTaniCalisma!) < _taniCooldown) {
       return '';
     }
     _sonTaniCalisma = simdi;
@@ -132,13 +306,14 @@ class GeminiRoastServisi implements RoastServisi {
       return await tekDeneme();
     } catch (e) {
       if (e.toString().contains('network-request-failed')) {
-        final rapor = await _taniYurut();
-        throw Exception('Firebase Ag Hatasi: $e$rapor');
+        throw RoastServisHatasi(
+          RoastHataTipi.baglanti,
+          'Firebase Ag Hatasi: $e',
+        );
       }
-      
-      // Gecici ag kopmalarinda kisa bir backoff ile tek sefer daha dene.
+
+      // Token yenilemeyi tekrar dene; kullaniciyi oturumdan cikarmak gerekmez.
       await Future.delayed(const Duration(milliseconds: 700));
-      await FirebaseAuth.instance.signOut();
       return tekDeneme();
     }
   }
@@ -170,7 +345,10 @@ class GeminiRoastServisi implements RoastServisi {
       // Bir sonraki adimda fenced/icerik JSON ayiklama denenir.
     }
 
-    final fencedMatch = RegExp(r'```(?:json)?\s*([\s\S]*?)\s*```', caseSensitive: false).firstMatch(rawText);
+    final fencedMatch = RegExp(
+      r'```(?:json)?\s*([\s\S]*?)\s*```',
+      caseSensitive: false,
+    ).firstMatch(rawText);
     if (fencedMatch != null) {
       final fencedContent = fencedMatch.group(1)?.trim() ?? '';
       if (fencedContent.isNotEmpty) {
@@ -279,39 +457,21 @@ class GeminiRoastServisi implements RoastServisi {
           {
             'parts': [
               {'text': promptText},
-              {'inline_data': {'mime_type': 'image/jpeg', 'data': base64Encode(bytes)}},
+              {
+                'inline_data': {
+                  'mime_type': 'image/jpeg',
+                  'data': base64Encode(bytes),
+                },
+              },
             ],
           },
         ],
       };
 
-      final response = await http.post(
-        _proxyUri,
-        headers: await _headers(),
-        body: jsonEncode(payload),
-      );
-
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode >= 400) {
-        throw Exception(data['error']?.toString() ?? 'API hatasi');
-      }
-
-      final candidates = data['candidates'] as List<dynamic>? ?? const [];
-      final first = candidates.isNotEmpty ? candidates.first as Map<String, dynamic> : const {};
-      final content = first['content'] as Map<String, dynamic>? ?? const {};
-      final parts = content['parts'] as List<dynamic>? ?? const [];
-      final fullText = parts
-          .map((part) => (part as Map<String, dynamic>)['text']?.toString() ?? '')
-          .join('')
-          .trim();
-      if (fullText.isEmpty) {
-        throw Exception('Yapay zeka herhangi bir cevap uretmedi. Lutfen farkli bir fotograf deneyin.');
-      }
-
-      yield fullText;
+      final data = await _istekGonder(payload);
+      yield _metniCikar(data);
     } catch (e) {
-      final rapor = await _hataIcinTaniRaporu();
-      throw Exception('Gemini Hatasi: ${e.toString()}$rapor');
+      throw await _hatayiSiniflandir(e);
     }
   }
 
@@ -323,8 +483,14 @@ class GeminiRoastServisi implements RoastServisi {
     String? ozelPrompt,
   }) async {
     try {
-      final bytes1 = await _optimizeImageBytes(fotograf1, hedefMaksBytes: 65000);
-      final bytes2 = await _optimizeImageBytes(fotograf2, hedefMaksBytes: 65000);
+      final bytes1 = await _optimizeImageBytes(
+        fotograf1,
+        hedefMaksBytes: 65000,
+      );
+      final bytes2 = await _optimizeImageBytes(
+        fotograf2,
+        hedefMaksBytes: 65000,
+      );
 
       final promptText = """
       Sen dünyanın en gözlemci ve iğneleyici 'roast master'ısın.
@@ -360,49 +526,45 @@ class GeminiRoastServisi implements RoastServisi {
           {
             'parts': [
               {'text': promptText},
-              {'inline_data': {'mime_type': 'image/jpeg', 'data': base64Encode(bytes1)}},
-              {'inline_data': {'mime_type': 'image/jpeg', 'data': base64Encode(bytes2)}},
+              {
+                'inline_data': {
+                  'mime_type': 'image/jpeg',
+                  'data': base64Encode(bytes1),
+                },
+              },
+              {
+                'inline_data': {
+                  'mime_type': 'image/jpeg',
+                  'data': base64Encode(bytes2),
+                },
+              },
             ],
           },
         ],
       };
-      final response = await http.post(
-        _proxyUri,
-        headers: await _headers(),
-        body: jsonEncode(payload),
-      );
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode >= 400) {
-        throw Exception(data['error']?.toString() ?? 'API hatasi');
-      }
-
-      final candidates = data['candidates'] as List<dynamic>? ?? const [];
-      final first = candidates.isNotEmpty ? candidates.first as Map<String, dynamic> : const {};
-      final content = first['content'] as Map<String, dynamic>? ?? const {};
-      final parts = content['parts'] as List<dynamic>? ?? const [];
-      final rawText = parts
-          .map((part) => (part as Map<String, dynamic>)['text']?.toString() ?? '')
-          .join('')
-          .trim();
-      if (rawText.isEmpty) {
-        throw Exception('API tarafindan veri uretilemedi.');
-      }
+      final data = await _istekGonder(payload);
+      final rawText = _metniCikar(data);
       final parsed = _parseBattleResponse(rawText);
       final puanlar = _parseScores(parsed['scores']);
+      final roast1 = parsed['roast1']?.toString().trim() ?? '';
+      final roast2 = parsed['roast2']?.toString().trim() ?? '';
+      final winnerReason = parsed['winner_reason']?.toString().trim() ?? '';
+      if (roast1.isEmpty || roast2.isEmpty || winnerReason.isEmpty) {
+        throw const FormatException('Savas yaniti eksik alanlar iceriyor');
+      }
 
       return SavasModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        birinciRoast: parsed['roast1']?.toString() ?? '',
-        ikinciRoast: parsed['roast2']?.toString() ?? '',
+        birinciRoast: roast1,
+        ikinciRoast: roast2,
         kazananIndeksi: _parseWinnerIndex(parsed['winner']),
-        kazanmaNedeni: parsed['winner_reason']?.toString() ?? '',
+        kazanmaNedeni: winnerReason,
         puanlar: puanlar,
         karakter: karakter,
         tarih: DateTime.now(),
       );
     } catch (e) {
-      final rapor = await _hataIcinTaniRaporu();
-      throw Exception('Savas Modu Hatasi: ${e.toString()}$rapor');
+      throw await _hatayiSiniflandir(e);
     }
   }
 
@@ -414,7 +576,8 @@ class GeminiRoastServisi implements RoastServisi {
     String? sinirBozucuOzellik,
     String? sir,
   }) {
-    final anaGorev = isOvgu ? "Pozitif motive edicisin." : "İğneleyici roast master'ısın.";
+    final anaGorev =
+        isOvgu ? "Pozitif motive edicisin." : "İğneleyici roast master'ısın.";
     return """
     $anaGorev Karakter: ${karakter == UygulamaMetinleri.karakterOzel ? ozelPrompt : karakter}.
     Detaylı Direktif: ${karakter == UygulamaMetinleri.karakterOzel ? ozelPrompt : UygulamaMetinleri.karakterPrompt(karakter)}

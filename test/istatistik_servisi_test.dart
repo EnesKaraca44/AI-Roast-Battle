@@ -47,6 +47,32 @@ void main() {
     expect(servis.seviyeIlerleme, lessThanOrEqualTo(1.0));
   });
 
+  test('seviye ve ilerleme unvan esiklerine gore hesaplanir', () async {
+    expect(servis.seviye, 0);
+    expect(servis.sonrakiSeviyeyeKalan, 50);
+
+    for (int i = 0; i < 10; i++) {
+      await servis.roastKaydet(); // 100 puan
+    }
+    expect(servis.seviye, 1); // 50-150 arasi
+    expect(servis.seviyeIlerleme, closeTo(0.5, 0.0001));
+    expect(servis.sonrakiSeviyeyeKalan, 50);
+  });
+
+  test('roastKaydet degisiklik bildirimini tetikler', () async {
+    final once = servis.degisiklik.value;
+    await servis.roastKaydet();
+    expect(servis.degisiklik.value, once + 1);
+  });
+
+  test('sifirla tum istatistikleri temizler', () async {
+    await servis.roastKaydet();
+    await servis.sifirla();
+    expect(servis.toplamRoast, 0);
+    expect(servis.savagePuan, 0);
+    expect(servis.kalanHak, IstatistikServisi.gunlukLimit);
+  });
+
   test('olaySayaciniArtir dogru sayar', () async {
     await servis.olaySayaciniArtir('test_event');
     await servis.olaySayaciniArtir('test_event');

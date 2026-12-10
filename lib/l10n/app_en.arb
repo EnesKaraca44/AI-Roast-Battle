@@ -1,72 +1,133 @@
 {
-  "uygulamaAdi": "AI Roast Battle",
-  "battleSonucu": "BATTLE RESULT",
-  "hakem": "JUDGE",
-  "kazanan": "WINNER",
-  "yarismaci": "PLAYER",
-  "savasiPaylas": "SHARE BATTLE",
-  "hazirlaniyor": "PREPARING",
-  "tekrarSavas": "REBATTLE",
+  "@@locale": "en",
+  "uygulamaAdi": "Kapak Olsun",
+  "battleSonucu": "Battle Result",
+  "hakem": "Judge",
+  "kazanan": "Winner",
+  "yarismaci": "Player",
+  "savasiPaylas": "Share Battle",
+  "hazirlaniyor": "Preparing…",
+  "tekrarSavas": "Rematch",
   "paylasilamadi": "Could not share.",
-  "paylasMesaj": "🔥 We had a brutal battle! Who do you think won? #RoastBattle #KapakAI",
-  "anaSayfaBaslik": "AI ROAST BATTLE",
-  "fotoSec": "SELECT PHOTO",
-  "savasBaslat": "START BATTLE",
-  "analizEdiliyor": "ANALYZING...",
-  "karakterSec": "CHOOSE A JUDGE",
-  "onboardingHosGeldinizBaslik": "WELCOME",
-  "onboardingHosGeldinizAciklama": "Upload your friends' photos and watch AI roast them mercilessly!",
-  "onboardingJudgeSecinBaslik": "CHOOSE A JUDGE",
-  "onboardingJudgeSecinAciklama": "Pick a unique character as the battle judge. Every character has a different style!",
-  "onboardingZafereUlasinBaslik": "REACH VICTORY",
-  "onboardingZafereUlasinAciklama": "Who will win the battle? Share the results and double the fun!",
-  "onboardingSonraki": "NEXT",
-  "onboardingAtla": "SKIP",
-  "onboardingBaslayalim": "LET'S START",
-  "vitrinBaslik": "SHOWCASE",
-  "vitrinBosDurum": "No battles have been shared yet.\nBe the first to share!",
-  "vitrinTekrarDene": "TRY AGAIN",
+  "paylasMesaj": "🔥 We had a brutal battle! Who do you think won? #RoastBattle #KapakOlsun",
+  "anaSayfaBaslik": "AI Roast Battle",
+  "fotoSec": "Select Photo",
+  "savasBaslat": "Start Battle",
+  "analizEdiliyor": "Analyzing…",
+  "karakterSec": "Choose a judge",
+  "onboardingHosGeldinizBaslik": "Welcome to Kapak Olsun",
+  "onboardingHosGeldinizAciklama": "Upload a photo and let AI roast you — or your friends — without mercy.",
+  "onboardingJudgeSecinBaslik": "Choose your judge",
+  "onboardingJudgeSecinAciklama": "Pick from about 20 characters or create your own judge. Each one has a voice of its own.",
+  "onboardingZafereUlasinBaslik": "Battle and share",
+  "onboardingZafereUlasinAciklama": "Pit two photos against each other and let AI pick the winner. Share it or post it to the showcase.",
+  "onboardingSonraki": "Continue",
+  "onboardingAtla": "Skip",
+  "onboardingBaslayalim": "Let's Go",
+  "vitrinBaslik": "Showcase",
+  "vitrinAltBaslik": "The community's best roasts",
+  "vitrinBosBaslik": "Nothing shared yet",
+  "vitrinBosAciklama": "Claim your spot: make your first roast and share it with the community.",
+  "vitrinBosAksiyon": "Make the First Roast",
+  "vitrinTekrarDene": "Try Again",
   "vitrinAkisiYenile": "Refresh feed",
-  "anaOzelKarakterBaslik": "YOUR OWN CHARACTER",
+  "vitrinTekliBaslik": "Roasted by {karakter}",
+  "@vitrinTekliBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "vitrinSavasBaslik": "Judged by {karakter}",
+  "@vitrinSavasBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "vitrinHataBaslik": "Couldn't load the feed",
+  "anaOzelKarakterBaslik": "Your Own Character",
   "anaOzelKarakterAciklama": "How should AI roast you? (e.g. 'A grumpy history professor', 'An overly polite butler')",
-  "anaOzelKarakterHint": "Describe your character...",
+  "anaOzelKarakterHint": "Describe your character…",
   "anaOzelKarakterBosHata": "Please enter a description",
-  "iptal": "CANCEL",
+  "iptal": "Cancel",
   "tamam": "OK",
-  "anaBaglamPozitifVibe": "POSITIVE VIBE",
-  "anaBaglamRoastGuclendir": "POWER UP THE ROAST",
-  "anaBaglamKapakla": "ROAST",
-  "anaBaglamYucelt": "UPLIFT",
+  "anaBaglamPozitifVibe": "Positive Vibe",
+  "anaBaglamRoastGuclendir": "Power Up the Roast",
+  "anaBaglamKapakla": "Roast",
+  "anaBaglamYucelt": "Uplift",
   "anaBaglamPozitifAciklama": "What is your relationship? It can respond more sincerely.",
-  "anaBaglamRoastAciklama": "Give AI some details to make the roast more personal (optional).",
+  "anaBaglamRoastAciklama": "Give AI some details to make it personal. All optional.",
   "anaBaglamKisiHint": "Who is this person to you? (e.g. friend, boss)",
   "anaBaglamPozitifOzellikHint": "What is your favorite trait?",
   "anaBaglamNegatifOzellikHint": "What annoys you the most?",
   "anaBaglamPozitifSirHint": "Why do they need motivation?",
   "anaBaglamNegatifSirHint": "Any secret? (optional)",
-  "anaBaglamBosver": "SKIP",
-  "anaYeniKapakHazirlaniyor": "Preparing a new roast...",
-  "anaStiliniSec": "CHOOSE YOUR STYLE",
-  "anaTekliKapakBaslik": "SINGLE ROAST",
-  "anaTekliKapakAltBaslik": "Surrender yourself to AI",
-  "anaBattleModuBaslik": "BATTLE MODE",
-  "anaBattleModuAltBaslik": "Battle with a friend",
-  "anaKalanHak": "REMAINING",
-  "anaYenilenme": "REFRESH",
-  "anaRoastEtiketi": "ROAST",
-  "anaSimulasyonModu": "SIMULATION MODE",
-  "anaSimulasyonAciklama": "Test without spending credits",
+  "anaBaglamBosver": "Continue Without",
+  "anaYeniKapakHazirlaniyor": "Preparing a new roast…",
+  "anaStiliniSec": "Pick your judge",
+  "anaKaydirarakKesfet": "Swipe to explore",
+  "anaTekliKapakBaslik": "Single Roast",
+  "anaTekliKapakAltBaslik": "Pick a photo, let the judge speak",
+  "anaBattleModuBaslik": "Battle Mode",
+  "anaBattleModuAltBaslik": "Two photos, one winner",
+  "anaKalanHak": "Credits left",
+  "anaYenilenme": "Refills in",
+  "anaRoastEtiketi": "roasts",
+  "anaSimulasyonModu": "Simulation Mode",
+  "anaSimulasyonAciklama": "Try with sample responses, no credits spent",
+  "anaSelamlama": "Who are we roasting today?",
+  "anaTumunuGor": "See all",
+  "anaRastgele": "Surprise me",
+  "anaNeYapalim": "What do you want to do?",
+  "anaSonKapaklar": "Your recent roasts",
+  "anaHakemAra": "Search judges…",
+  "anaHakemBulunamadi": "No judge with that name",
+  "anaYukleniyorBaslik": "{karakter} is thinking…",
+  "@anaYukleniyorBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "seviyeToplamKapak": "Total roasts",
+  "seviyePuan": "Savage points",
+  "seviyeSonrakiSeviye": "{puan} pts to next title",
+  "@seviyeSonrakiSeviye": {
+    "placeholders": {
+      "puan": {
+        "type": "int"
+      }
+    }
+  },
+  "seviyeMaksimum": "You've reached the top",
+  "seviyeYenilenme": "Refills in {sure}",
+  "@seviyeYenilenme": {
+    "placeholders": {
+      "sure": {
+        "type": "String"
+      }
+    }
+  },
+  "unvan0": "Fresh Victim",
+  "unvan1": "Thick Skinned",
+  "unvan2": "Roast Apprentice",
+  "unvan3": "Wordsmith",
+  "unvan4": "Savage Master",
+  "unvan5": "Legendary Unbreakable",
   "sonucVitrineGonderBaslik": "Send to Showcase",
   "sonucVitrineGonderAciklamaTekli": "Want everyone to see this roast?",
   "sonucVitrineGonderAciklamaSavas": "Do you want the whole world to see this battle?",
   "sonucAnonimPaylas": "Share anonymously",
   "sonucIsim": "Your name",
   "sonucIsimOrnek": "Roaster 123",
-  "sonucPaylas": "SHARE",
+  "sonucPaylas": "Share",
   "sonucAnonimRoaster": "Anonymous Roaster",
   "sonucIsimsiz": "Nameless",
   "sonucPaylasHata": "An error occurred while preparing share: {error}",
-  "sonucPaylasHataKisa": "Could not share: {error}",
   "@sonucPaylasHata": {
     "placeholders": {
       "error": {
@@ -74,6 +135,7 @@
       }
     }
   },
+  "sonucPaylasHataKisa": "Could not share: {error}",
   "@sonucPaylasHataKisa": {
     "placeholders": {
       "error": {
@@ -81,28 +143,47 @@
       }
     }
   },
-  "sonucVitrineEklendi": "Added to showcase successfully! 🔥",
-  "sonucTekrar": "RETRY",
-  "sonucPaylasButon": "SHARE",
-  "sonucVitrineGonderGlobal": "SEND TO SHOWCASE (GLOBAL)",
-  "sonucFarkliKarakterSec": "CHOOSE DIFFERENT CHARACTER",
-  "sonucAyniFotoFarkliKarakter": "SAME PHOTO + DIFFERENT CHARACTER",
-  "savasSonucPaylasButon": "SHARE RESULT",
-  "savasSonucYeniSavas": "START NEW BATTLE",
-  "gecmisBaslik": "HISTORY",
+  "sonucVitrineEklendi": "Added to showcase! 🔥",
+  "sonucTekrar": "New Photo",
+  "sonucPaylasButon": "Share",
+  "sonucVitrineGonderGlobal": "Post to Showcase",
+  "sonucFarkliKarakterSec": "Choose a different judge",
+  "sonucAyniFotoFarkliKarakter": "Same photo, different judge",
+  "sonucHakemKarari": "The judge says",
+  "sonucKopyalandi": "Roast copied to clipboard",
+  "savasSonucPaylasButon": "Share Result",
+  "savasSonucYeniSavas": "New Battle",
+  "savasArena": "Battle Arena",
+  "savasResmiKarar": "Official verdict",
+  "savasSkorTablosu": "Scorecard",
+  "savasYarismaciNo": "Player {index}",
+  "@savasYarismaciNo": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "gecmisBaslik": "History",
+  "gecmisAltBaslik": "{count} roasts saved",
+  "@gecmisAltBaslik": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "gecmisTemizleBaslik": "Clear history",
   "gecmisTemizleAciklama": "All roast history will be deleted. Are you sure?",
-  "gecmisTemizleOnay": "CLEAR",
+  "gecmisTemizleOnay": "Clear",
   "gecmisTemizlendi": "History cleared",
   "gecmisBosBaslik": "No roast history yet",
-  "gecmisBosAciklama": "It will appear here after your first roast!",
-  "gecmisHemenBasla": "START NOW",
-  "gecmisKopyala": "COPY",
+  "gecmisBosAciklama": "Your roasts will appear here after your first one.",
+  "gecmisHemenBasla": "Start Now",
+  "gecmisKopyala": "Copy",
   "gecmisPanoyaKopyalandi": "Copied to clipboard",
   "gecmisAzOnce": "Just now",
   "gecmisDakikaOnce": "{count} min ago",
-  "gecmisSaatOnce": "{count} hr ago",
-  "gecmisGunOnce": "{count} day ago",
   "@gecmisDakikaOnce": {
     "placeholders": {
       "count": {
@@ -110,6 +191,7 @@
       }
     }
   },
+  "gecmisSaatOnce": "{count} hr ago",
   "@gecmisSaatOnce": {
     "placeholders": {
       "count": {
@@ -117,6 +199,7 @@
       }
     }
   },
+  "gecmisGunOnce": "{count} days ago",
   "@gecmisGunOnce": {
     "placeholders": {
       "count": {
@@ -124,16 +207,26 @@
       }
     }
   },
-  "savasHazirlikBaslik": "ROAST BATTLE",
-  "savasHazirlikIkiKurban": "CHOOSE TWO TARGETS",
-  "savasHazirlikAltYazi": "AI will decide who gets roasted harder.",
-  "savasHazirlikBaslat": "START BATTLE!",
-  "savasHazirlikHakemSec": "CHOOSE JUDGE",
-  "savasHazirlikHakemStili": "JUDGE STYLE",
+  "gecmisAra": "Search roasts…",
+  "gecmisFiltreTumu": "All",
+  "gecmisFiltreFavoriler": "Favorites",
+  "gecmisSonucYok": "No matching roasts",
+  "gecmisSilindi": "Roast deleted",
+  "gecmisGeriAl": "Undo",
+  "gecmisPaylas": "Share",
+  "gecmisSil": "Delete",
+  "gecmisFavoriEkle": "Add to favorites",
+  "gecmisFavoriCikar": "Remove from favorites",
+  "savasHazirlikBaslik": "Battle",
+  "savasHazirlikIkiKurban": "Pick two targets",
+  "savasHazirlikAltYazi": "AI will roast both and declare a winner.",
+  "savasHazirlikBaslat": "Start Battle",
+  "savasHazirlikHakemSec": "Choose the judge",
+  "savasHazirlikHakemStili": "Judge Style",
   "savasHazirlikHakemAciklama": "Who should run this battle? (e.g. 'An elite fashion critic', 'A street-style tough guy')",
-  "savasHazirlikHakemHint": "Describe your judge...",
-  "savasHazirlikBaslatButon": "START",
-  "savasHazirlikKurbanEtiket": "TARGET {index}",
+  "savasHazirlikHakemHint": "Describe your judge…",
+  "savasHazirlikBaslatButon": "Start",
+  "savasHazirlikKurbanEtiket": "Target {index}",
   "@savasHazirlikKurbanEtiket": {
     "placeholders": {
       "index": {
@@ -141,13 +234,41 @@
       }
     }
   },
-  "ayarlarBaslik": "SETTINGS",
-  "ayarlarDilSecimiBaslik": "LANGUAGE SELECTION",
+  "savasHazirlikFotoEkle": "Add photo",
+  "savasHazirlikIkiFotoGerekli": "Both photos are required to start",
+  "ayarlarBaslik": "Settings",
+  "ayarlarDilSecimiBaslik": "Language / Dil Seçimi",
   "ayarlarTurkce": "Turkish",
   "ayarlarIngilizce": "English",
-  "ayarlarVeriSifirlaBaslik": "RESET ALL DATA",
-  "ayarlarVeriSifirlaAciklama": "All your history and stats will be permanently deleted. Are you sure?",
-  "ayarlarVazgec": "CANCEL",
-  "ayarlarEvetSil": "YES, DELETE",
-  "ayarlarVerilerTemizlendi": "All data cleared. App reset."
+  "ayarlarVeriSifirlaBaslik": "Reset all data",
+  "ayarlarVeriSifirlaAciklama": "All your history, favorites and stats will be permanently deleted. This can't be undone.",
+  "ayarlarVazgec": "Cancel",
+  "ayarlarEvetSil": "Yes, Delete",
+  "ayarlarVerilerTemizlendi": "All data cleared.",
+  "ayarlarGorunum": "Appearance",
+  "ayarlarTema": "Theme",
+  "ayarlarTemaSistem": "System",
+  "ayarlarTemaKaranlik": "Dark",
+  "ayarlarTemaAydinlik": "Light",
+  "ayarlarDil": "Language",
+  "ayarlarTercihler": "Preferences",
+  "ayarlarBildirimler": "Notifications",
+  "ayarlarTitresim": "Vibration & haptics",
+  "ayarlarSimulasyonAlt": "Sample responses instead of real AI",
+  "ayarlarHakkinda": "About",
+  "ayarlarGizlilik": "Privacy Policy",
+  "ayarlarSurum": "Version",
+  "ayarlarUygulamayiPaylas": "Tell your friends",
+  "ayarlarUygulamayiPaylasAlt": "Share Kapak Olsun",
+  "ayarlarPaylasMesaji": "AI just roasted me hard 😂 Try it yourself: Kapak Olsun #KapakOlsun",
+  "ayarlarVeriGuvenlik": "Data & security",
+  "ayarlarSifirlaAlt": "Permanently deletes history and stats",
+  "kaynakBaslik": "Where's the photo from?",
+  "kaynakAciklama": "Photos with a clearly visible face work best.",
+  "kaynakKamera": "Camera",
+  "kaynakGaleri": "Gallery",
+  "simulasyonBanner": "Simulation mode · sample responses",
+  "navAnaSayfa": "Home",
+  "navVitrin": "Showcase",
+  "navGecmis": "History"
 }

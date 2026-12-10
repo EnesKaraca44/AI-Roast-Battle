@@ -12,7 +12,6 @@ import '../veri/roast_model.dart';
 import '../../../cekirdek/servisler/istatistik_servisi.dart';
 import '../../../cekirdek/is_mantigi/ayarlar_cubiti.dart';
 
-
 class RoastCubiti extends Cubit<RoastDurum> {
   final RoastServisi _roastServisi;
   final RoastServisi _sahteServisi;
@@ -23,13 +22,23 @@ class RoastCubiti extends Cubit<RoastDurum> {
   final AyarlarCubiti _ayarlarCubiti;
   final ImagePicker _picker = ImagePicker();
 
-  RoastCubiti(this._roastServisi, this._sahteServisi, this._olayIzlemeServisi, this._gecmisServisi, this._baglantiServisi, this._istatistikServisi, this._ayarlarCubiti)
-      : super(RoastBaslangic());
+  RoastCubiti(
+    this._roastServisi,
+    this._sahteServisi,
+    this._olayIzlemeServisi,
+    this._gecmisServisi,
+    this._baglantiServisi,
+    this._istatistikServisi,
+    this._ayarlarCubiti,
+  ) : super(RoastBaslangic());
 
   bool get simulasyonModu => _ayarlarCubiti.state.simulasyonModu;
 
   Future<void> fotografSec({required ImageSource kaynak}) async {
-    await _olayIzlemeServisi.olayGonder('photo_select_tapped', ekVeri: {'source': kaynak.name});
+    await _olayIzlemeServisi.olayGonder(
+      'photo_select_tapped',
+      ekVeri: {'source': kaynak.name},
+    );
     try {
       final XFile? secilenDosya = await _picker.pickImage(
         source: kaynak,
@@ -43,7 +52,10 @@ class RoastCubiti extends Cubit<RoastDurum> {
         emit(RoastFotografSecildi(File(secilenDosya.path)));
       }
     } catch (e) {
-      await _olayIzlemeServisi.olayGonder('photo_select_failed', ekVeri: {'error': e.toString()});
+      await _olayIzlemeServisi.olayGonder(
+        'photo_select_failed',
+        ekVeri: {'error': e.toString()},
+      );
       emit(const RoastHata(RoastHataTipi.fotografSecimi));
     }
   }
@@ -57,9 +69,7 @@ class RoastCubiti extends Cubit<RoastDurum> {
     String? sinirBozucuOzellik,
     String? sir,
   }) async {
-    await _olayIzlemeServisi.olayGonder(
-      'roast_started',
-    );
+    await _olayIzlemeServisi.olayGonder('roast_started');
     final isSim = _ayarlarCubiti.state.simulasyonModu;
 
     if (!isSim) {
@@ -76,24 +86,33 @@ class RoastCubiti extends Cubit<RoastDurum> {
     }
 
     emit(const RoastYukleniyor(RoastAsamasi.analiz));
-    
-    try {
-      final servis = _ayarlarCubiti.state.simulasyonModu ? _sahteServisi : _roastServisi;
-      String sonMetin = "";
-      
-      final stream = servis.roastUret(
-            fotograf: fotograf,
-            karakter: karakter,
-            mod: mod,
-            ozelPrompt: ozelPrompt,
-            kisiYakinligi: kisiYakinligi,
-            sinirBozucuOzellik: sinirBozucuOzellik,
-            sir: sir,
-          );
 
-      await for (final partialText in stream.timeout(const Duration(seconds: 90))) {
+    try {
+      final servis =
+          _ayarlarCubiti.state.simulasyonModu ? _sahteServisi : _roastServisi;
+      String sonMetin = "";
+
+      final stream = servis.roastUret(
+        fotograf: fotograf,
+        karakter: karakter,
+        mod: mod,
+        ozelPrompt: ozelPrompt,
+        kisiYakinligi: kisiYakinligi,
+        sinirBozucuOzellik: sinirBozucuOzellik,
+        sir: sir,
+      );
+
+      await for (final partialText in stream.timeout(
+        const Duration(seconds: 90),
+      )) {
         sonMetin = partialText;
-        emit(RoastYukleniyor(RoastAsamasi.metinUretimi, kismiMetin: partialText));
+        emit(
+          RoastYukleniyor(RoastAsamasi.metinUretimi, kismiMetin: partialText),
+        );
+      }
+
+      if (sonMetin.trim().isEmpty) {
+        throw Exception('Yapay zeka boş yanıt üretti. Lütfen tekrar deneyin.');
       }
 
       final roast = RoastModel(
@@ -113,23 +132,20 @@ class RoastCubiti extends Cubit<RoastDurum> {
       }
       emit(RoastBasarili(roast, fotograf));
     } catch (e) {
-      await _olayIzlemeServisi.olayGonder('roast_failed', ekVeri: {'error': e.toString()});
+      await _olayIzlemeServisi.olayGonder(
+        'roast_failed',
+        ekVeri: {'error': e.toString()},
+      );
 
-      final hata = e.toString();
-      RoastHataTipi hataTipi = RoastHataTipi.bilinmeyen;
-      final fallbackUygun = !_ayarlarCubiti.state.simulasyonModu &&
-          (hata.contains('TimeoutException') || hata.contains('API hatasi'));
-      
-      if (hata.contains('TimeoutException')) {
-        hataTipi = RoastHataTipi.zamanAsimi;
-      } else if (hata.contains('API hatasi')) {
-        hataTipi = RoastHataTipi.apiHatasi;
-      }
-      
-      emit(RoastHata(hataTipi, mesaj: hata.replaceAll("Exception: ", "")));
+      final hataTipi = switch (e) {
+        RoastServisHatasi(:final tip) => tip,
+        TimeoutException() => RoastHataTipi.zamanAsimi,
+        _ => RoastHataTipi.bilinmeyen,
+      };
+      // mesaj yalnızca teşhis içindir; kullanıcıya tipe göre mesaj gösterilir.
+      emit(RoastHata(hataTipi, mesaj: e.toString()));
     }
   }
-
 
   void sifirla() {
     emit(RoastBaslangic());

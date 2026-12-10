@@ -5,6 +5,7 @@ import 'tokenlar.dart';
 
 enum DurumBannerTip { basari, hata, bilgi }
 
+/// Ekranın üstünden kayarak gelen bildirim balonu.
 class DurumBanner extends StatelessWidget {
   final String mesaj;
   final DurumBannerTip tip;
@@ -15,60 +16,93 @@ class DurumBanner extends StatelessWidget {
     this.tip = DurumBannerTip.bilgi,
   });
 
-  static void goster(BuildContext context, {required String mesaj, DurumBannerTip tip = DurumBannerTip.bilgi}) {
-    final overlay = Overlay.of(context);
-    late OverlayEntry entry;
+  static OverlayEntry? _aktif;
 
+  static void goster(
+    BuildContext context, {
+    required String mesaj,
+    DurumBannerTip tip = DurumBannerTip.bilgi,
+  }) {
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+
+    // Üst üste binmesin: önceki balonu kaldır.
+    if (_aktif?.mounted ?? false) _aktif!.remove();
+
+    late OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (context) => _BannerOverlay(
-        mesaj: mesaj,
-        tip: tip,
-        onBitti: () => entry.remove(),
-      ),
+      builder:
+          (context) => _BannerOverlay(
+            mesaj: mesaj,
+            tip: tip,
+            onBitti: () {
+              if (entry.mounted) entry.remove();
+              if (identical(_aktif, entry)) _aktif = null;
+            },
+          ),
     );
+    _aktif = entry;
     overlay.insert(entry);
   }
 
-  Color get _arkaRenk {
+  Color get _renk {
     switch (tip) {
       case DurumBannerTip.basari:
-        return const Color(0xFF1DB954);
+        return UygulamaRenkleri.basari;
       case DurumBannerTip.hata:
         return UygulamaRenkleri.hata;
       case DurumBannerTip.bilgi:
-        return UygulamaRenkleri.anaRenk;
+        return UygulamaRenkleri.anaRenkAcik;
     }
   }
 
   IconData get _ikon {
     switch (tip) {
       case DurumBannerTip.basari:
-        return Icons.check_circle_outline;
+        return Icons.check_circle_rounded;
       case DurumBannerTip.hata:
-        return Icons.error_outline;
+        return Icons.error_rounded;
       case DurumBannerTip.bilgi:
-        return Icons.info_outline;
+        return Icons.info_rounded;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 2,
+      ),
       decoration: BoxDecoration(
-        color: _arkaRenk.withAlpha(40),
+        color:
+            context.karanlikMi
+                ? UygulamaRenkleri.yuzeyUst
+                : UygulamaRenkleri.acikYuzey,
         borderRadius: AppRadius.mdRadius,
-        border: Border.all(color: _arkaRenk.withAlpha(80)),
+        border: Border.all(color: _renk.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          Icon(_ikon, color: _arkaRenk, size: 20),
+          Icon(_ikon, color: _renk, size: 22),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               mesaj,
-              style: TextStyle(color: _arkaRenk, fontWeight: FontWeight.w600, fontSize: 13),
+              style: TextStyle(
+                color: context.metinBirincil,
+                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+                height: 1.35,
+              ),
             ),
           ),
         ],
@@ -82,7 +116,11 @@ class _BannerOverlay extends StatefulWidget {
   final DurumBannerTip tip;
   final VoidCallback onBitti;
 
-  const _BannerOverlay({required this.mesaj, required this.tip, required this.onBitti});
+  const _BannerOverlay({
+    required this.mesaj,
+    required this.tip,
+    required this.onBitti,
+  });
 
   @override
   State<_BannerOverlay> createState() => _BannerOverlayState();
@@ -92,7 +130,11 @@ class _BannerOverlayState extends State<_BannerOverlay> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 2000), () {
+    final sure =
+        widget.tip == DurumBannerTip.hata
+            ? const Duration(milliseconds: 3600)
+            : const Duration(milliseconds: 2400);
+    Future.delayed(sure, () {
       if (mounted) widget.onBitti();
     });
   }
@@ -100,15 +142,23 @@ class _BannerOverlayState extends State<_BannerOverlay> {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: MediaQuery.of(context).padding.top + AppSpacing.md,
+      top: MediaQuery.of(context).padding.top + AppSpacing.xs,
       left: 0,
       right: 0,
       child: Material(
         color: Colors.transparent,
-        child: DurumBanner(mesaj: widget.mesaj, tip: widget.tip)
-            .animate()
-            .fadeIn(duration: AppMotion.hizli)
-            .slideY(begin: -0.5, duration: AppMotion.normal, curve: AppMotion.bouncy),
+        child: GestureDetector(
+          onTap: widget.onBitti,
+          onVerticalDragEnd: (_) => widget.onBitti(),
+          child: DurumBanner(mesaj: widget.mesaj, tip: widget.tip)
+              .animate()
+              .fadeIn(duration: AppMotion.hizli)
+              .slideY(
+                begin: -0.6,
+                duration: AppMotion.normal,
+                curve: AppMotion.standart,
+              ),
+        ),
       ),
     );
   }

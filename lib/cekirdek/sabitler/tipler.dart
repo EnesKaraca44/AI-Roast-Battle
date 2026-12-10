@@ -11,6 +11,7 @@ enum RoastHataTipi {
   gunlukLimit,
   guvenlikFiltresi,
   apiHatasi,
+  servisYogun,
   fotografSecimi,
   bilinmeyen,
 }

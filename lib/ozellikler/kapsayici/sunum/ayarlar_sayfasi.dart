@@ -1,80 +1,120 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../cekirdek/sabitler/renkler.dart';
-import '../../../cekirdek/tasarim/tokenlar.dart';
-import '../../../cekirdek/tasarim/durum_banner.dart';
 import '../../../cekirdek/is_mantigi/ayarlar_cubiti.dart';
+import '../../../cekirdek/sabitler/renkler.dart';
+import '../../../cekirdek/servisler/gecmis_servisi.dart';
+import '../../../cekirdek/servisler/istatistik_servisi.dart';
+import '../../../cekirdek/servisler/servis_kayit.dart';
+import '../../../cekirdek/tasarim/bolum_basligi.dart';
+import '../../../cekirdek/tasarim/haptik.dart';
+import '../../../cekirdek/tasarim/sayfa_gecisleri.dart';
+import '../../../cekirdek/tasarim/seviye_karti.dart';
+import '../../../cekirdek/tasarim/tokenlar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../giris/sunum/splash_sayfasi.dart';
 import 'gizlilik_politikasi_sayfasi.dart';
 
 class AyarlarSayfasi extends StatelessWidget {
   const AyarlarSayfasi({super.key});
 
-  void _verileriTemizlemeDialogu(BuildContext context, String seciliDil) {
+  static const String surum = '1.0.0';
+
+  void _verileriTemizlemeDialogu(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(l10n.ayarlarVeriSifirlaBaslik, style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).textTheme.bodyLarge?.color)),
-        content: Text(l10n.ayarlarVeriSifirlaAciklama, style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.ayarlarVazgec, style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color))),
-          TextButton(
-            onPressed: () async {
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.clear();
-              if (context.mounted) {
-                Navigator.pop(ctx);
-                DurumBanner.goster(context, mesaj: l10n.ayarlarVerilerTemizlendi, tip: DurumBannerTip.bilgi);
-                SystemNavigator.pop();
-              }
-            },
-            child: Text(l10n.ayarlarEvetSil, style: const TextStyle(color: UygulamaRenkleri.hata, fontWeight: FontWeight.bold)),
+      builder:
+          (ctx) => AlertDialog(
+            icon: const Icon(
+              Icons.warning_amber_rounded,
+              color: UygulamaRenkleri.hata,
+              size: 32,
+            ),
+            title: Text(l10n.ayarlarVeriSifirlaBaslik),
+            content: Text(
+              l10n.ayarlarVeriSifirlaAciklama,
+              textAlign: TextAlign.center,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.ayarlarVazgec),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: UygulamaRenkleri.hata,
+                ),
+                onPressed: () async {
+                  final ayarlar = context.read<AyarlarCubiti>();
+                  final navigator = Navigator.of(context);
+                  await servisBulucu<SharedPreferences>().clear();
+                  await servisBulucu<GecmisServisi>().temizle();
+                  await servisBulucu<IstatistikServisi>().sifirla();
+                  ayarlar.yenidenYukle();
+                  await navigator.pushAndRemoveUntil(
+                    SolunmaGecis(sayfa: const SplashSayfasi()),
+                    (_) => false,
+                  );
+                },
+                child: Text(l10n.ayarlarEvetSil),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
-  void _dilSecimDialogu(BuildContext context, AyarlarCubiti cubit, String seciliDil) {
+  void _dilSecimDialogu(BuildContext context, String seciliDil) {
     final l10n = AppLocalizations.of(context)!;
+    final cubit = context.read<AyarlarCubiti>();
     showModalBottomSheet(
       context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (ctx) {
+        Widget secenek(String kod, String ad, String bayrak) => ListTile(
+          leading: Text(bayrak, style: const TextStyle(fontSize: 24)),
+          title: Text(ad),
+          trailing:
+              seciliDil == kod
+                  ? const Icon(
+                    Icons.check_circle_rounded,
+                    color: UygulamaRenkleri.anaRenk,
+                  )
+                  : null,
+          onTap: () {
+            Haptik.selectionClick();
+            cubit.dilDegistir(kod);
+            Navigator.pop(ctx);
+          },
+        );
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Text(l10n.ayarlarDilSecimiBaslik, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              ),
-              ListTile(
-                title: Text(l10n.ayarlarTurkce),
-                trailing: seciliDil == 'tr' ? const Icon(Icons.check, color: UygulamaRenkleri.anaRenk) : null,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  cubit.dilDegistir('tr');
-                  Navigator.pop(ctx);
-                },
-              ),
-              ListTile(
-                title: Text(l10n.ayarlarIngilizce),
-                trailing: seciliDil == 'en' ? const Icon(Icons.check, color: UygulamaRenkleri.anaRenk) : null,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  cubit.dilDegistir('en');
-                  Navigator.pop(ctx);
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              0,
+              AppSpacing.sm,
+              AppSpacing.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.sm,
+                    0,
+                    AppSpacing.sm,
+                    AppSpacing.sm,
+                  ),
+                  child: Text(
+                    l10n.ayarlarDilSecimiBaslik,
+                    style: Theme.of(ctx).textTheme.titleLarge,
+                  ),
+                ),
+                secenek('tr', l10n.ayarlarTurkce, '🇹🇷'),
+                secenek('en', l10n.ayarlarIngilizce, '🇬🇧'),
+              ],
+            ),
           ),
         );
       },
@@ -88,185 +128,398 @@ class AyarlarSayfasi extends StatelessWidget {
     final cubit = context.read<AyarlarCubiti>();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          l10n.ayarlarBaslik,
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, letterSpacing: 2, color: Theme.of(context).textTheme.displayLarge?.color),
-        ),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(l10n.ayarlarBaslik)),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg - 4,
+          AppSpacing.xs,
+          AppSpacing.lg - 4,
+          AppSpacing.xxl,
+        ),
         physics: const BouncingScrollPhysics(),
         children: [
-          _KategoriBasligi(state.dilSecimi == 'en' ? "Personalization" : "Kişiselleştirme"),
-          _AyarTile(
-            ikon: Icons.dark_mode_outlined,
-            baslik: state.dilSecimi == 'en' ? "Dark Theme" : "Karanlık Tema",
-            trailing: Switch(
-              value: state.karanlikTema,
-              onChanged: (val) {
-                HapticFeedback.lightImpact();
-                cubit.temaDegistir(val);
-              },
-              activeColor: UygulamaRenkleri.anaRenk,
-            ),
-          ),
-          _AyarTile(
-            ikon: Icons.language_outlined,
-            baslik: state.dilSecimi == 'en' ? "Language Selection" : "Dil Seçimi",
-            altBaslik: state.dilSecimi == 'tr' ? "Türkçe" : "English",
-            onTap: () {
-              HapticFeedback.selectionClick();
-              _dilSecimDialogu(context, cubit, state.dilSecimi);
-            },
-          ),
-          
+          const SeviyeKarti(),
           const SizedBox(height: AppSpacing.lg),
-          _KategoriBasligi(state.dilSecimi == 'en' ? "Preferences" : "Tercihler"),
-          _AyarTile(
-            ikon: Icons.notifications_none_rounded,
-            baslik: state.dilSecimi == 'en' ? "Notifications" : "Bildirimler",
-            trailing: Switch(
-              value: state.bildirimAcik,
-              onChanged: (val) {
-                HapticFeedback.lightImpact();
-                cubit.bildirimDegistir(val);
-              },
-              activeColor: UygulamaRenkleri.anaRenk,
-            ),
-          ),
-          _AyarTile(
-            ikon: Icons.vibration_rounded,
-            baslik: state.dilSecimi == 'en' ? "Vibration & Haptic Feedback" : "Titreşim ve Haptik Geri Bildirim",
-            trailing: Switch(
-              value: state.titresimAcik,
-              onChanged: (val) {
-                HapticFeedback.lightImpact();
-                cubit.titresimDegistir(val);
-              },
-              activeColor: UygulamaRenkleri.anaRenk,
-            ),
+
+          BolumBasligi(l10n.ayarlarGorunum),
+          _Grup(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    _IkonKutusu(
+                      ikon: Icons.palette_outlined,
+                      renk: UygulamaRenkleri.anaRenkAcik,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(
+                      l10n.ayarlarTema,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
+                child: _TemaSecici(
+                  secili: state.temaModu,
+                  secenekler: [
+                    (
+                      ThemeMode.system,
+                      Icons.brightness_auto_outlined,
+                      l10n.ayarlarTemaSistem,
+                    ),
+                    (
+                      ThemeMode.dark,
+                      Icons.dark_mode_outlined,
+                      l10n.ayarlarTemaKaranlik,
+                    ),
+                    (
+                      ThemeMode.light,
+                      Icons.light_mode_outlined,
+                      l10n.ayarlarTemaAydinlik,
+                    ),
+                  ],
+                  onSecildi: (mod) {
+                    Haptik.selectionClick();
+                    cubit.temaModuDegistir(mod);
+                  },
+                ),
+              ),
+              const _Ayrac(),
+              _AyarSatiri(
+                ikon: Icons.translate_rounded,
+                renk: UygulamaRenkleri.vurguRenk,
+                baslik: l10n.ayarlarDil,
+                deger:
+                    state.dilSecimi == 'tr'
+                        ? l10n.ayarlarTurkce
+                        : l10n.ayarlarIngilizce,
+                onTap: () {
+                  Haptik.selectionClick();
+                  _dilSecimDialogu(context, state.dilSecimi);
+                },
+              ),
+            ],
           ),
 
           const SizedBox(height: AppSpacing.lg),
-          _KategoriBasligi(state.dilSecimi == 'en' ? "About & Privacy" : "Hakkında & Gizlilik"),
-          _AyarTile(
-            ikon: Icons.privacy_tip_outlined,
-            baslik: state.dilSecimi == 'en' ? "Privacy Policy" : "Gizlilik Politikası",
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const GizlilikPolitikasiSayfasi()),
-              );
-            },
-          ),
-          _AyarTile(
-            ikon: Icons.info_outline_rounded,
-            baslik: state.dilSecimi == 'en' ? "App Version" : "Uygulama Sürümü",
-            altBaslik: "v1.0.0 (Beta)",
-            onTap: null,
+          BolumBasligi(l10n.ayarlarTercihler),
+          _Grup(
+            children: [
+              _AyarSatiri(
+                ikon: Icons.science_outlined,
+                renk: UygulamaRenkleri.uyari,
+                baslik: l10n.anaSimulasyonModu,
+                altBaslik: l10n.ayarlarSimulasyonAlt,
+                trailing: Switch(
+                  value: state.simulasyonModu,
+                  onChanged: (v) {
+                    Haptik.lightImpact();
+                    cubit.simulasyonModuDegistir(v);
+                  },
+                ),
+              ),
+              const _Ayrac(),
+              _AyarSatiri(
+                ikon: Icons.notifications_none_rounded,
+                renk: UygulamaRenkleri.neonPembe,
+                baslik: l10n.ayarlarBildirimler,
+                trailing: Switch(
+                  value: state.bildirimAcik,
+                  onChanged: (v) {
+                    Haptik.lightImpact();
+                    cubit.bildirimDegistir(v);
+                  },
+                ),
+              ),
+              const _Ayrac(),
+              _AyarSatiri(
+                ikon: Icons.vibration_rounded,
+                renk: UygulamaRenkleri.basari,
+                baslik: l10n.ayarlarTitresim,
+                trailing: Switch(
+                  value: state.titresimAcik,
+                  onChanged: (v) {
+                    cubit.titresimDegistir(v);
+                    Haptik.lightImpact();
+                  },
+                ),
+              ),
+            ],
           ),
 
+          const SizedBox(height: AppSpacing.lg),
+          BolumBasligi(l10n.ayarlarHakkinda),
+          _Grup(
+            children: [
+              _AyarSatiri(
+                ikon: Icons.favorite_border_rounded,
+                renk: UygulamaRenkleri.neonPembe,
+                baslik: l10n.ayarlarUygulamayiPaylas,
+                altBaslik: l10n.ayarlarUygulamayiPaylasAlt,
+                onTap: () {
+                  Haptik.lightImpact();
+                  SharePlus.instance.share(
+                    ShareParams(text: l10n.ayarlarPaylasMesaji),
+                  );
+                },
+              ),
+              const _Ayrac(),
+              _AyarSatiri(
+                ikon: Icons.shield_outlined,
+                renk: UygulamaRenkleri.neonMavi,
+                baslik: l10n.ayarlarGizlilik,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    KaydirmaliGecis(sayfa: const GizlilikPolitikasiSayfasi()),
+                  );
+                },
+              ),
+              const _Ayrac(),
+              _AyarSatiri(
+                ikon: Icons.info_outline_rounded,
+                renk: context.metinIkincil,
+                baslik: l10n.ayarlarSurum,
+                deger: surum,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.lg),
+          BolumBasligi(l10n.ayarlarVeriGuvenlik, renk: UygulamaRenkleri.hata),
+          _Grup(
+            children: [
+              _AyarSatiri(
+                ikon: Icons.delete_forever_outlined,
+                renk: UygulamaRenkleri.hata,
+                baslik: l10n.ayarlarVeriSifirlaBaslik,
+                baslikRenk: UygulamaRenkleri.hata,
+                altBaslik: l10n.ayarlarSifirlaAlt,
+                onTap: () {
+                  Haptik.mediumImpact();
+                  _verileriTemizlemeDialogu(context);
+                },
+              ),
+            ],
+          ),
           const SizedBox(height: AppSpacing.xl),
-          _KategoriBasligi(state.dilSecimi == 'en' ? "Data & Security" : "Veri & Güvenlik", renk: UygulamaRenkleri.hata),
-          _AyarTile(
-            ikon: Icons.delete_forever_rounded,
-            ikonRenk: UygulamaRenkleri.hata,
-            baslik: state.dilSecimi == 'en' ? "Reset All Data" : "Tüm Verileri Sıfırla",
-            altBaslik: state.dilSecimi == 'en' ? "Permanently deletes history and stats" : "Geçmişi ve istatistikleri kalıcı siler",
-            baslikRenk: UygulamaRenkleri.hata,
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              _verileriTemizlemeDialogu(context, state.dilSecimi);
-            },
+          Center(
+            child: Text(
+              '${l10n.uygulamaAdi} · v$surum',
+              style: TextStyle(color: context.metinUcuncul, fontSize: 12),
+            ),
           ),
-          const SizedBox(height: 50),
         ],
       ),
     );
   }
 }
 
-class _KategoriBasligi extends StatelessWidget {
-  final String baslik;
-  final Color? renk;
-
-  const _KategoriBasligi(this.baslik, {this.renk});
+class _Grup extends StatelessWidget {
+  final List<Widget> children;
+  const _Grup({required this.children});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm, left: AppSpacing.xs, top: AppSpacing.md),
-      child: Text(
-        baslik.toUpperCase(),
-        style: TextStyle(
-          color: renk ?? (Theme.of(context).brightness == Brightness.dark 
-              ? UygulamaRenkleri.vurguRenk 
-              : UygulamaRenkleri.anaRenk),
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1.5,
-        ),
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: context.yuzeyRengi,
+        borderRadius: AppRadius.lgRadius,
+        border: Border.all(color: context.cizgiRengi),
+        boxShadow: AppShadow.yumusak(context),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(children: children),
       ),
     );
   }
 }
 
-class _AyarTile extends StatelessWidget {
+class _Ayrac extends StatelessWidget {
+  const _Ayrac();
+
+  @override
+  Widget build(BuildContext context) => const Divider(indent: 68, height: 1);
+}
+
+class _IkonKutusu extends StatelessWidget {
   final IconData ikon;
+  final Color renk;
+  const _IkonKutusu({required this.ikon, required this.renk});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: renk.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(ikon, size: 20, color: renk),
+    );
+  }
+}
+
+class _AyarSatiri extends StatelessWidget {
+  final IconData ikon;
+  final Color renk;
   final String baslik;
   final String? altBaslik;
+  final String? deger;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final Color? ikonRenk;
   final Color? baslikRenk;
 
-  const _AyarTile({
+  const _AyarSatiri({
     required this.ikon,
+    required this.renk,
     required this.baslik,
     this.altBaslik,
+    this.deger,
     this.trailing,
     this.onTap,
-    this.ikonRenk,
     this.baslikRenk,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    return ListTile(
+      onTap: onTap,
+      shape: const RoundedRectangleBorder(),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 2,
       ),
-      child: ListTile(
-        onTap: onTap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
-        leading: Icon(ikon, color: ikonRenk ?? Theme.of(context).iconTheme.color),
-        title: Text(
-          baslik,
-          style: TextStyle(
-            color: baslikRenk ?? Theme.of(context).textTheme.bodyLarge?.color,
-            fontWeight: FontWeight.w600,
-            fontSize: 15,
+      leading: _IkonKutusu(ikon: ikon, renk: renk),
+      title: Text(
+        baslik,
+        style: baslikRenk == null ? null : TextStyle(color: baslikRenk),
+      ),
+      subtitle: altBaslik == null ? null : Text(altBaslik!),
+      trailing:
+          trailing ??
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (deger != null)
+                Text(
+                  deger!,
+                  style: TextStyle(color: context.metinIkincil, fontSize: 14),
+                ),
+              if (onTap != null)
+                Icon(Icons.chevron_right_rounded, color: context.metinUcuncul),
+            ],
           ),
-        ),
-        subtitle: altBaslik != null 
-            ? Text(altBaslik!, style: TextStyle(color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.7), fontSize: 12))
-            : null,
-        trailing: trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: Theme.of(context).iconTheme.color?.withOpacity(0.5)) : null),
+    );
+  }
+}
+
+/// Üç seçenekli tema seçici: ikon üstte, etiket altta, dar ekranlarda sığar.
+class _TemaSecici extends StatelessWidget {
+  final ThemeMode secili;
+  final List<(ThemeMode, IconData, String)> secenekler;
+  final ValueChanged<ThemeMode> onSecildi;
+
+  const _TemaSecici({
+    required this.secili,
+    required this.secenekler,
+    required this.onSecildi,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: context.yuzeyAcikRengi,
+        borderRadius: AppRadius.mdRadius,
+        border: Border.all(color: context.cizgiRengi),
+      ),
+      child: Row(
+        children: [
+          for (final (mod, ikon, etiket) in secenekler)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: mod == secili,
+                label: etiket,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSecildi(mod),
+                  child: AnimatedContainer(
+                    duration: AppMotion.hizli,
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color:
+                          mod == secili
+                              ? UygulamaRenkleri.anaRenk.withValues(alpha: 0.2)
+                              : Colors.transparent,
+                      borderRadius: AppRadius.smRadius,
+                      border: Border.all(
+                        color:
+                            mod == secili
+                                ? UygulamaRenkleri.anaRenk.withValues(
+                                  alpha: 0.6,
+                                )
+                                : Colors.transparent,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          ikon,
+                          size: 20,
+                          color:
+                              mod == secili
+                                  ? UygulamaRenkleri.anaRenkAcik
+                                  : context.metinIkincil,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          etiket,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight:
+                                mod == secili
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                            color:
+                                mod == secili
+                                    ? context.metinBirincil
+                                    : context.metinIkincil,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

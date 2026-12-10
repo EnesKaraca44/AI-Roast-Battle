@@ -1,11 +1,11 @@
 {
-    "name": "ai_roast_battle",
-    "short_name": "ai_roast_battle",
+    "name": "Kapak Olsun — AI Roast Battle",
+    "short_name": "Kapak Olsun",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#030303",
+    "theme_color": "#030303",
+    "description": "Arkadaşlarınla eğlenceli yapay zekâ kapışmaları yap, farklı hakemleri seç ve sonuçları paylaş.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../../cekirdek/sabitler/renkler.dart';
+import '../../../../cekirdek/tasarim/metin_yardimcisi.dart';
 import '../../veri/roast_model.dart';
 import '../../../../cekirdek/bilesenler/cam_kart.dart';
 
@@ -118,7 +119,7 @@ class PaylasimKarti extends StatelessWidget {
                     child: Column(
                       children: [
                         Text(
-                          roast.karakter.toUpperCase(),
+                          roast.karakter.turkceBuyukHarf(),
                           style: TextStyle(
                             color: UygulamaRenkleri.anaRenk,
                             fontSize: 24,

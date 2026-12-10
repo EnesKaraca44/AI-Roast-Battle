@@ -130,17 +130,17 @@ flutter:
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: true
-  image_path: "assets/ikon/app_icon.png"
+  image_path: "assets/ikon/app_icon_v3.png"
   min_sdk_android: 21 # android min sdk min:16, default:21
   adaptive_icon_background: "#030303"
-  adaptive_icon_foreground: "assets/ikon/app_icon.png"
+  adaptive_icon_foreground: "assets/ikon/app_icon_v3.png"
   adaptive_icon_round_background: "#030303"
-  adaptive_icon_round_foreground: "assets/ikon/app_icon.png"
+  adaptive_icon_round_foreground: "assets/ikon/app_icon_v3.png"
 
 flutter_native_splash:
   color: "#030303"
-  image: "assets/ikon/app_icon.png"
+  image: "assets/ikon/app_icon_v3.png"
   android_12:
     color: "#030303"
-    image: "assets/ikon/app_icon.png"
+    image: "assets/ikon/app_icon_v3.png"
   fullscreen: true

@@ -1,14 +1,20 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../sabitler/renkler.dart';
 import 'tokenlar.dart';
 
+/// Uygulamanın temel kart yüzeyi.
+///
+/// Önceki sürüm her kartta `BackdropFilter` kullanıyordu; düz arka plan
+/// üzerinde görsel fark yaratmadan ciddi performans maliyeti vardı. Bu sürüm
+/// ince kenarlık + hafif gradyan ile aynı "cam" hissini çok daha ucuza verir.
 class CamKartV2 extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final double? kenarYaricap;
   final LinearGradient? kenarGradyan;
   final bool aktif;
+  final Color? vurgu;
+  final VoidCallback? onTap;
 
   const CamKartV2({
     super.key,
@@ -17,60 +23,60 @@ class CamKartV2 extends StatelessWidget {
     this.kenarYaricap,
     this.kenarGradyan,
     this.aktif = false,
+    this.vurgu,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = kenarYaricap ?? AppRadius.lg;
+    final radius = BorderRadius.circular(kenarYaricap ?? AppRadius.lg);
+    final renk = vurgu ?? UygulamaRenkleri.anaRenk;
+    final karanlik = context.karanlikMi;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: AnimatedContainer(
-          duration: AppMotion.normal,
-          curve: AppMotion.standart,
-          padding: padding ?? AppSpacing.kartPadding,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: aktif 
-                  ? UygulamaRenkleri.anaRenk.withAlpha(120) 
-                  : Theme.of(context).brightness == Brightness.dark 
-                      ? Colors.white.withAlpha(18) 
-                      : Colors.black.withAlpha(12),
-              width: aktif ? 1.5 : 1,
-            ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: aktif
+    final kart = AnimatedContainer(
+      duration: AppMotion.normal,
+      curve: AppMotion.standart,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        color: context.yuzeyRengi,
+        border: Border.all(
+          color:
+              aktif
+                  ? renk.withValues(alpha: karanlik ? 0.55 : 0.45)
+                  : context.cizgiRengi,
+          width: aktif ? 1.4 : 1,
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors:
+              aktif
                   ? [
-                      UygulamaRenkleri.anaRenk.withAlpha(35),
-                      UygulamaRenkleri.vurguRenk.withAlpha(12),
-                    ]
-                  : [
-                      Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.white.withAlpha(18) 
-                          : Colors.white.withAlpha(200),
-                      Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.white.withAlpha(8) 
-                          : Colors.white.withAlpha(100),
-                    ],
-            ),
-            boxShadow: aktif
-                ? [
-                    BoxShadow(
-                      color: UygulamaRenkleri.anaRenk.withAlpha(30),
-                      blurRadius: 24,
-                      spreadRadius: -4,
-                    ),
+                    renk.withValues(alpha: karanlik ? 0.16 : 0.10),
+                    context.yuzeyRengi,
                   ]
-                : null,
+                  : karanlik
+                  ? [UygulamaRenkleri.yuzeyAcik, UygulamaRenkleri.yuzey]
+                  : [UygulamaRenkleri.acikYuzey, UygulamaRenkleri.acikYuzey],
+        ),
+        boxShadow:
+            aktif
+                ? AppShadow.parilti(renk, guc: 0.6)
+                : AppShadow.yumusak(context),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Padding(
+            padding: padding ?? AppSpacing.kartPadding,
+            child: child,
           ),
-          child: child,
         ),
       ),
     );
+
+    return ClipRRect(borderRadius: radius, child: kart);
   }
 }

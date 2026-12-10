@@ -9,7 +9,6 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:hive/hive.dart';
-import 'dart:convert';
 import '../veri/vitrin_gonderisi_model.dart';
 import '../../roast/veri/savas_model.dart';
 import '../../roast/veri/roast_model.dart';
@@ -101,6 +100,7 @@ class VitrinServisi implements VitrinServisArayuzu {
     return File(xFile.path);
   }
 
+  @override
   Future<void> paylasSavas({
     required SavasModel savas,
     required File fotograf1,
@@ -152,6 +152,7 @@ class VitrinServisi implements VitrinServisArayuzu {
     }
   }
 
+  @override
   Future<void> paylasTekli({
     required RoastModel roast,
     required File fotograf,
@@ -196,6 +197,7 @@ class VitrinServisi implements VitrinServisArayuzu {
     }
   }
 
+  @override
   Future<(List<VitrinGonderisiModel>, QueryDocumentSnapshot?)> akisiGetir({
     QueryDocumentSnapshot? sonBelge,
     int limit = 10,
@@ -239,6 +241,7 @@ class VitrinServisi implements VitrinServisArayuzu {
     }
   }
 
+  @override
   Future<void> tepkiVer(String shareId, String tepkiTipi) async {
     await _firestore.collection(_collectionPath).doc(shareId).update({
       'tepkiler.$tepkiTipi': FieldValue.increment(1),

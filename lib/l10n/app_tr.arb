@@ -1,72 +1,133 @@
 {
-  "uygulamaAdi": "AI Roast Battle",
-  "battleSonucu": "BATTLE SONUCU",
-  "hakem": "HAKEM",
-  "kazanan": "KAZANAN",
-  "yarismaci": "YARIŞMACI",
-  "savasiPaylas": "SAVAŞI PAYLAŞ",
-  "hazirlaniyor": "HAZIRLANIYOR",
-  "tekrarSavas": "TEKRAR SAVAŞ",
+  "@@locale": "tr",
+  "uygulamaAdi": "Kapak Olsun",
+  "battleSonucu": "Kapışma Sonucu",
+  "hakem": "Hakem",
+  "kazanan": "Kazanan",
+  "yarismaci": "Yarışmacı",
+  "savasiPaylas": "Kapışmayı Paylaş",
+  "hazirlaniyor": "Hazırlanıyor…",
+  "tekrarSavas": "Tekrar Kapış",
   "paylasilamadi": "Paylaşılamadı.",
-  "paylasMesaj": "🔥 Arkadaşımla fena kapıştık! Kim kazandı dersin? #RoastBattle #KapakAI",
-  "anaSayfaBaslik": "AI ROAST BATTLE",
-  "fotoSec": "FOTOĞRAF SEÇ",
-  "savasBaslat": "SAVAŞI BAŞLAT",
-  "analizEdiliyor": "ANALİZ EDİLİYOR...",
-  "karakterSec": "BİR JUDGE SEÇ",
-  "onboardingHosGeldinizBaslik": "HOS GELDINIZ",
-  "onboardingHosGeldinizAciklama": "Arkadaslarinizin fotograflarini yukleyin ve yapay zekanin onlari yerin dibine sokmesini izleyin!",
-  "onboardingJudgeSecinBaslik": "JUDGE SECIN",
-  "onboardingJudgeSecinAciklama": "Birbirinden farkli karakterlerle savasin hakemini belirleyin. Her karakterin tarzi farklidir!",
-  "onboardingZafereUlasinBaslik": "ZAFERE ULASIN",
-  "onboardingZafereUlasinAciklama": "Savasin galibi kim olacak? Sonuclari paylasin ve eglenceyi katlayin!",
-  "onboardingSonraki": "SONRAKI",
-  "onboardingAtla": "ATLA",
-  "onboardingBaslayalim": "BASLAYALIM",
-  "vitrinBaslik": "ONUR TABLOSU",
-  "vitrinBosDurum": "Henüz paylaşılan savaş yok.\nİlk sen paylaş!",
-  "vitrinTekrarDene": "TEKRAR DENE",
-  "vitrinAkisiYenile": "Akısı yenile",
-  "anaOzelKarakterBaslik": "KENDİ KARAKTERİN",
-  "anaOzelKarakterAciklama": "AI'nın seni hangi tarzda gömmesini istersin? (Örn: 'Huysuz bir tarih profesörü', 'Aşırı kibar bir uşak')",
-  "anaOzelKarakterHint": "Karakterini tarif et...",
+  "paylasMesaj": "🔥 Arkadaşımla fena kapıştık! Kim kazandı dersin? #RoastBattle #KapakOlsun",
+  "anaSayfaBaslik": "AI Roast Battle",
+  "fotoSec": "Fotoğraf Seç",
+  "savasBaslat": "Kapışmayı Başlat",
+  "analizEdiliyor": "Analiz ediliyor…",
+  "karakterSec": "Bir hakem seç",
+  "onboardingHosGeldinizBaslik": "Kapak Olsun'a hoş geldin",
+  "onboardingHosGeldinizAciklama": "Bir fotoğraf yükle, yapay zekâ seni ya da arkadaşını acımadan kapaklasın.",
+  "onboardingJudgeSecinBaslik": "Hakemini seç",
+  "onboardingJudgeSecinAciklama": "20'ye yakın karakter arasından seç ya da kendi hakemini yarat. Her birinin kendine has bir dili var.",
+  "onboardingZafereUlasinBaslik": "Kapış ve paylaş",
+  "onboardingZafereUlasinAciklama": "İki fotoğrafı kapıştır, kazananı yapay zekâ seçsin. Sonucu paylaş, vitrine taşı.",
+  "onboardingSonraki": "Devam",
+  "onboardingAtla": "Atla",
+  "onboardingBaslayalim": "Hadi Başlayalım",
+  "vitrinBaslik": "Onur Tablosu",
+  "vitrinAltBaslik": "Topluluğun en iyi kapakları",
+  "vitrinBosBaslik": "Henüz paylaşılan kapak yok",
+  "vitrinBosAciklama": "Onur Tablosu'nda yerini al: ilk kapağını yap ve toplulukla paylaş.",
+  "vitrinBosAksiyon": "İlk Kapağı Yap",
+  "vitrinTekrarDene": "Tekrar Dene",
+  "vitrinAkisiYenile": "Akışı yenile",
+  "vitrinTekliBaslik": "{karakter} haşladı",
+  "@vitrinTekliBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "vitrinSavasBaslik": "Hakem: {karakter}",
+  "@vitrinSavasBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "vitrinHataBaslik": "Akış yüklenemedi",
+  "anaOzelKarakterBaslik": "Kendi Karakterin",
+  "anaOzelKarakterAciklama": "Yapay zekâ seni hangi tarzda kapaklasın? (Örn: 'Huysuz bir tarih profesörü', 'Aşırı kibar bir uşak')",
+  "anaOzelKarakterHint": "Karakterini tarif et…",
   "anaOzelKarakterBosHata": "Lütfen bir tarif gir",
-  "iptal": "İPTAL",
-  "tamam": "TAMAM",
-  "anaBaglamPozitifVibe": "POZİTİF VİBE",
-  "anaBaglamRoastGuclendir": "ROAST'U GÜÇLENDİR",
-  "anaBaglamKapakla": "KAPAKLA",
-  "anaBaglamYucelt": "YÜCELT",
+  "iptal": "İptal",
+  "tamam": "Tamam",
+  "anaBaglamPozitifVibe": "Pozitif Vibe",
+  "anaBaglamRoastGuclendir": "Kapağı Güçlendir",
+  "anaBaglamKapakla": "Kapakla",
+  "anaBaglamYucelt": "Yücelt",
   "anaBaglamPozitifAciklama": "Nasıl bir bağınız var? Ona göre daha içten bir şeyler söylesin.",
-  "anaBaglamRoastAciklama": "AI'nın ona özel kapak yapması için biraz dedikodu ver (İsteğe bağlı).",
-  "anaBaglamKisiHint": "Bu kişi sana neyin? (Örn: arkadaş, patron)",
+  "anaBaglamRoastAciklama": "Kişiye özel bir kapak için biraz dedikodu ver. Hepsi isteğe bağlı.",
+  "anaBaglamKisiHint": "Bu kişi senin neyin? (Örn: arkadaş, patron)",
   "anaBaglamPozitifOzellikHint": "En sevdiğin özelliği ne?",
   "anaBaglamNegatifOzellikHint": "En sinir olduğun özelliği ne?",
   "anaBaglamPozitifSirHint": "Neden motivasyona ihtiyacı var?",
-  "anaBaglamNegatifSirHint": "Bir sırrı var mı? (opsiyonel)",
-  "anaBaglamBosver": "BOŞVER",
-  "anaYeniKapakHazirlaniyor": "Yeni kapak hazırlanıyor...",
-  "anaStiliniSec": "STİLİNİ SEÇ",
-  "anaTekliKapakBaslik": "TEKLİ KAPAK",
-  "anaTekliKapakAltBaslik": "Kendini AI'ya teslim et",
-  "anaBattleModuBaslik": "KAPIŞMA MODU",
-  "anaBattleModuAltBaslik": "Arkadaşınla kapış",
-  "anaKalanHak": "KALAN HAK",
-  "anaYenilenme": "YENILENME",
-  "anaRoastEtiketi": "ROAST",
-  "anaSimulasyonModu": "SİMÜLASYON MODU",
-  "anaSimulasyonAciklama": "Kredi harcamadan test et",
+  "anaBaglamNegatifSirHint": "Bir sırrı var mı? (isteğe bağlı)",
+  "anaBaglamBosver": "Bağlamsız Devam Et",
+  "anaYeniKapakHazirlaniyor": "Yeni kapak hazırlanıyor…",
+  "anaStiliniSec": "Hakemini seç",
+  "anaKaydirarakKesfet": "Kaydırarak keşfet",
+  "anaTekliKapakBaslik": "Tekli Kapak",
+  "anaTekliKapakAltBaslik": "Bir fotoğraf seç, hakem konuşsun",
+  "anaBattleModuBaslik": "Kapışma Modu",
+  "anaBattleModuAltBaslik": "İki fotoğraf, tek kazanan",
+  "anaKalanHak": "Kalan hak",
+  "anaYenilenme": "Yenilenme",
+  "anaRoastEtiketi": "kapak",
+  "anaSimulasyonModu": "Simülasyon Modu",
+  "anaSimulasyonAciklama": "Kredi harcamadan örnek yanıtlarla dene",
+  "anaSelamlama": "Bugün kimi kapaklıyoruz?",
+  "anaTumunuGor": "Tümü",
+  "anaRastgele": "Rastgele",
+  "anaNeYapalim": "Ne yapmak istersin?",
+  "anaSonKapaklar": "Son kapakların",
+  "anaHakemAra": "Hakem ara…",
+  "anaHakemBulunamadi": "Bu isimde bir hakem yok",
+  "anaYukleniyorBaslik": "{karakter} düşünüyor…",
+  "@anaYukleniyorBaslik": {
+    "placeholders": {
+      "karakter": {
+        "type": "String"
+      }
+    }
+  },
+  "seviyeToplamKapak": "Toplam kapak",
+  "seviyePuan": "Savage puanı",
+  "seviyeSonrakiSeviye": "Sonraki unvana {puan} puan",
+  "@seviyeSonrakiSeviye": {
+    "placeholders": {
+      "puan": {
+        "type": "int"
+      }
+    }
+  },
+  "seviyeMaksimum": "Maksimum seviyeye ulaştın",
+  "seviyeYenilenme": "{sure} sonra yenilenir",
+  "@seviyeYenilenme": {
+    "placeholders": {
+      "sure": {
+        "type": "String"
+      }
+    }
+  },
+  "unvan0": "Yeni Kurban",
+  "unvan1": "Sert Derili",
+  "unvan2": "Roast Çırağı",
+  "unvan3": "Laf Cambazı",
+  "unvan4": "Savage Master",
+  "unvan5": "Efsanevi Yıkılmaz",
   "sonucVitrineGonderBaslik": "Vitrine Gönder",
-  "sonucVitrineGonderAciklamaTekli": "Hala haşlanmak isteyen var mı? Tüm dünya görsün mü?",
-  "sonucVitrineGonderAciklamaSavas": "Savaşın tüm dünya tarafından görülsün mü?",
-  "sonucAnonimPaylas": "Anonim Paylaş",
-  "sonucIsim": "İsminiz",
+  "sonucVitrineGonderAciklamaTekli": "Bu kapağı tüm dünya görsün mü?",
+  "sonucVitrineGonderAciklamaSavas": "Bu kapışmayı tüm dünya görsün mü?",
+  "sonucAnonimPaylas": "Anonim paylaş",
+  "sonucIsim": "İsmin",
   "sonucIsimOrnek": "Roaster 123",
-  "sonucPaylas": "PAYLAŞ",
+  "sonucPaylas": "Paylaş",
   "sonucAnonimRoaster": "Anonim Roaster",
   "sonucIsimsiz": "İsimsiz",
-  "sonucPaylasHata": "Paylaşım oluşturulurken bir hata oluştu: {error}",
-  "sonucPaylasHataKisa": "Paylasilamadi: {error}",
+  "sonucPaylasHata": "Paylaşım hazırlanırken bir hata oluştu: {error}",
   "@sonucPaylasHata": {
     "placeholders": {
       "error": {
@@ -74,6 +135,7 @@
       }
     }
   },
+  "sonucPaylasHataKisa": "Paylaşılamadı: {error}",
   "@sonucPaylasHataKisa": {
     "placeholders": {
       "error": {
@@ -81,28 +143,47 @@
       }
     }
   },
-  "sonucVitrineEklendi": "Vitrine başarıyla eklendi! 🔥",
-  "sonucTekrar": "TEKRAR",
-  "sonucPaylasButon": "PAYLAS",
-  "sonucVitrineGonderGlobal": "VİTRİNE GÖNDER (GLOBAL)",
-  "sonucFarkliKarakterSec": "FARKLI KARAKTER SEC",
-  "sonucAyniFotoFarkliKarakter": "AYNI FOTO + FARKLI KARAKTER",
-  "savasSonucPaylasButon": "SONUCU PAYLAS",
-  "savasSonucYeniSavas": "YENI SAVAS BASLAT",
-  "gecmisBaslik": "GECMIS",
-  "gecmisTemizleBaslik": "Gecmisi Temizle",
-  "gecmisTemizleAciklama": "Tum roast gecmisi silinecek. Emin misin?",
-  "gecmisTemizleOnay": "TEMIZLE",
-  "gecmisTemizlendi": "Gecmis temizlendi",
-  "gecmisBosBaslik": "Henuz roast gecmisin yok",
-  "gecmisBosAciklama": "Ilk roast ini yaptiktan sonra burada gorunecek!",
-  "gecmisHemenBasla": "HEMEN BASLA",
-  "gecmisKopyala": "KOPYALA",
-  "gecmisPanoyaKopyalandi": "Panoya kopyalandi",
-  "gecmisAzOnce": "Az once",
-  "gecmisDakikaOnce": "{count} dk once",
-  "gecmisSaatOnce": "{count} saat once",
-  "gecmisGunOnce": "{count} gun once",
+  "sonucVitrineEklendi": "Vitrine eklendi! 🔥",
+  "sonucTekrar": "Yeni Fotoğraf",
+  "sonucPaylasButon": "Paylaş",
+  "sonucVitrineGonderGlobal": "Vitrine Gönder",
+  "sonucFarkliKarakterSec": "Farklı hakem seç",
+  "sonucAyniFotoFarkliKarakter": "Aynı fotoğrafı başka hakeme ver",
+  "sonucHakemKarari": "Hakemin sözü",
+  "sonucKopyalandi": "Kapak panoya kopyalandı",
+  "savasSonucPaylasButon": "Sonucu Paylaş",
+  "savasSonucYeniSavas": "Yeni Kapışma",
+  "savasArena": "Kapışma Arenası",
+  "savasResmiKarar": "Hakem kararı",
+  "savasSkorTablosu": "Skor tablosu",
+  "savasYarismaciNo": "{index}. Yarışmacı",
+  "@savasYarismaciNo": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "gecmisBaslik": "Geçmiş",
+  "gecmisAltBaslik": "{count} kapak kayıtlı",
+  "@gecmisAltBaslik": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gecmisTemizleBaslik": "Geçmişi temizle",
+  "gecmisTemizleAciklama": "Tüm kapak geçmişin silinecek. Emin misin?",
+  "gecmisTemizleOnay": "Temizle",
+  "gecmisTemizlendi": "Geçmiş temizlendi",
+  "gecmisBosBaslik": "Henüz kapak geçmişin yok",
+  "gecmisBosAciklama": "İlk kapağını yaptığında burada görünecek.",
+  "gecmisHemenBasla": "Hemen Başla",
+  "gecmisKopyala": "Kopyala",
+  "gecmisPanoyaKopyalandi": "Panoya kopyalandı",
+  "gecmisAzOnce": "Az önce",
+  "gecmisDakikaOnce": "{count} dk önce",
   "@gecmisDakikaOnce": {
     "placeholders": {
       "count": {
@@ -110,6 +191,7 @@
       }
     }
   },
+  "gecmisSaatOnce": "{count} saat önce",
   "@gecmisSaatOnce": {
     "placeholders": {
       "count": {
@@ -117,6 +199,7 @@
       }
     }
   },
+  "gecmisGunOnce": "{count} gün önce",
   "@gecmisGunOnce": {
     "placeholders": {
       "count": {
@@ -124,16 +207,26 @@
       }
     }
   },
-  "savasHazirlikBaslik": "ROAST BATTLE",
-  "savasHazirlikIkiKurban": "IKI KURBAN SEC",
-  "savasHazirlikAltYazi": "Yapay zeka kimin daha ezik olduguna karar verecek.",
-  "savasHazirlikBaslat": "BATTLE BASLAT!",
-  "savasHazirlikHakemSec": "HAKEMI SEC",
-  "savasHazirlikHakemStili": "HAKEM STILI",
-  "savasHazirlikHakemAciklama": "Savasi kim yonetmeli? (Orn: 'Cok elit bir moda elestirmeni', 'Sokak jargonlu bir abi')",
-  "savasHazirlikHakemHint": "Hakemini tarif et...",
-  "savasHazirlikBaslatButon": "BASLAT",
-  "savasHazirlikKurbanEtiket": "{index}. KURBAN",
+  "gecmisAra": "Kapaklarda ara…",
+  "gecmisFiltreTumu": "Tümü",
+  "gecmisFiltreFavoriler": "Favoriler",
+  "gecmisSonucYok": "Eşleşen kapak bulunamadı",
+  "gecmisSilindi": "Kapak silindi",
+  "gecmisGeriAl": "Geri al",
+  "gecmisPaylas": "Paylaş",
+  "gecmisSil": "Sil",
+  "gecmisFavoriEkle": "Favorilere ekle",
+  "gecmisFavoriCikar": "Favorilerden çıkar",
+  "savasHazirlikBaslik": "Kapışma",
+  "savasHazirlikIkiKurban": "İki kurban seç",
+  "savasHazirlikAltYazi": "Yapay zekâ ikisini de kapaklayacak ve kazananı ilan edecek.",
+  "savasHazirlikBaslat": "Kapışmayı Başlat",
+  "savasHazirlikHakemSec": "Hakemi seç",
+  "savasHazirlikHakemStili": "Hakem Stili",
+  "savasHazirlikHakemAciklama": "Kapışmayı kim yönetsin? (Örn: 'Çok elit bir moda eleştirmeni', 'Sokak jargonlu bir abi')",
+  "savasHazirlikHakemHint": "Hakemini tarif et…",
+  "savasHazirlikBaslatButon": "Başlat",
+  "savasHazirlikKurbanEtiket": "{index}. Kurban",
   "@savasHazirlikKurbanEtiket": {
     "placeholders": {
       "index": {
@@ -141,13 +234,41 @@
       }
     }
   },
-  "ayarlarBaslik": "AYARLAR",
-  "ayarlarDilSecimiBaslik": "DIL SECIMI / LANGUAGE SELECTION",
-  "ayarlarTurkce": "Turkce",
+  "savasHazirlikFotoEkle": "Fotoğraf ekle",
+  "savasHazirlikIkiFotoGerekli": "Başlamak için iki fotoğraf da gerekli",
+  "ayarlarBaslik": "Ayarlar",
+  "ayarlarDilSecimiBaslik": "Dil Seçimi / Language",
+  "ayarlarTurkce": "Türkçe",
   "ayarlarIngilizce": "English",
-  "ayarlarVeriSifirlaBaslik": "VERILERI SIFIRLA",
-  "ayarlarVeriSifirlaAciklama": "Tum gecmisin ve istatistiklerin kalici olarak silinecek. Emin misin?",
-  "ayarlarVazgec": "VAZGEC",
-  "ayarlarEvetSil": "EVET, SIL",
-  "ayarlarVerilerTemizlendi": "Tum veriler temizlendi. Uygulama sifirlandi."
+  "ayarlarVeriSifirlaBaslik": "Tüm verileri sıfırla",
+  "ayarlarVeriSifirlaAciklama": "Tüm geçmişin, favorilerin ve istatistiklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+  "ayarlarVazgec": "Vazgeç",
+  "ayarlarEvetSil": "Evet, Sil",
+  "ayarlarVerilerTemizlendi": "Tüm veriler temizlendi.",
+  "ayarlarGorunum": "Görünüm",
+  "ayarlarTema": "Tema",
+  "ayarlarTemaSistem": "Sistem",
+  "ayarlarTemaKaranlik": "Karanlık",
+  "ayarlarTemaAydinlik": "Aydınlık",
+  "ayarlarDil": "Dil",
+  "ayarlarTercihler": "Tercihler",
+  "ayarlarBildirimler": "Bildirimler",
+  "ayarlarTitresim": "Titreşim ve haptik",
+  "ayarlarSimulasyonAlt": "Gerçek yapay zekâ yerine örnek yanıtlar",
+  "ayarlarHakkinda": "Hakkında",
+  "ayarlarGizlilik": "Gizlilik Politikası",
+  "ayarlarSurum": "Sürüm",
+  "ayarlarUygulamayiPaylas": "Arkadaşlarına öner",
+  "ayarlarUygulamayiPaylasAlt": "Kapak Olsun'u paylaş",
+  "ayarlarPaylasMesaji": "Yapay zekâ beni fena kapakladı 😂 Sen de dene: Kapak Olsun #KapakOlsun",
+  "ayarlarVeriGuvenlik": "Veri ve güvenlik",
+  "ayarlarSifirlaAlt": "Geçmişi ve istatistikleri kalıcı olarak siler",
+  "kaynakBaslik": "Fotoğrafı nereden alalım?",
+  "kaynakAciklama": "Yüzün net göründüğü fotoğraflar en iyi sonucu verir.",
+  "kaynakKamera": "Kamera",
+  "kaynakGaleri": "Galeri",
+  "simulasyonBanner": "Simülasyon modu · örnek yanıtlar",
+  "navAnaSayfa": "Ana Sayfa",
+  "navVitrin": "Onur Tablosu",
+  "navGecmis": "Geçmiş"
 }
