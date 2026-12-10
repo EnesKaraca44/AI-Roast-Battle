@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class IstatistikServisi {
@@ -13,6 +14,13 @@ class IstatistikServisi {
   final DateTime Function() _now;
 
   IstatistikServisi(this._prefs, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  /// İstatistikler her değiştiğinde artan sayaç. Arayüz bunu dinleyerek
+  /// (ör. `ValueListenableBuilder`) kendini yeniler.
+  final ValueNotifier<int> degisiklik = ValueNotifier<int>(0);
+
+  /// Unvan eşikleri (savage puan). Son eleman maksimum seviyedir.
+  static const List<int> seviyeEsikleri = [0, 50, 150, 300, 600, 1000];
 
   int get toplamRoast => _prefs.getInt(_keyToplamRoast) ?? 0;
   int get savagePuan => _prefs.getInt(_keySavagePuan) ?? 0;
@@ -71,7 +79,32 @@ class IstatistikServisi {
     await _prefs.setInt(_keySavagePuan, yeniPuan);
     await _prefs.setInt(_keyGunlukRoast, yeniGunluk);
     await _prefs.setString(_keyLimitPencereBaslangici, yeniPencereBaslangici.toIso8601String());
+    degisiklik.value++;
   }
+
+  /// Tüm yerel istatistikleri sıfırlar.
+  Future<void> sifirla() async {
+    await _prefs.remove(_keyToplamRoast);
+    await _prefs.remove(_keySavagePuan);
+    await _prefs.remove(_keyGunlukRoast);
+    await _prefs.remove(_keyLimitPencereBaslangici);
+    degisiklik.value++;
+  }
+
+  /// 0 (Yeni Kurban) ile 5 (Efsanevi Yıkılmaz) arasında seviye indeksi.
+  int get seviye {
+    final puan = savagePuan;
+    for (var i = seviyeEsikleri.length - 1; i >= 0; i--) {
+      if (puan >= seviyeEsikleri[i]) return i;
+    }
+    return 0;
+  }
+
+  bool get maksimumSeviyede => seviye == seviyeEsikleri.length - 1;
+
+  /// Bir sonraki seviyeye kalan puan (maksimum seviyede 0).
+  int get sonrakiSeviyeyeKalan =>
+      maksimumSeviyede ? 0 : seviyeEsikleri[seviye + 1] - savagePuan;
 
   String get unvan {
     if (savagePuan < 50) return "Yeni Kurban";
@@ -82,9 +115,12 @@ class IstatistikServisi {
     return "Efsanevi Yıkılmaz";
   }
 
+  /// Mevcut seviye içindeki ilerleme (0.0 - 1.0).
   double get seviyeIlerleme {
-    // 0-1000 arası puanı 0.0 - 1.0 arasına normalize et (basitçe)
-    return (savagePuan % 200) / 200.0;
+    if (maksimumSeviyede) return 1.0;
+    final alt = seviyeEsikleri[seviye];
+    final ust = seviyeEsikleri[seviye + 1];
+    return ((savagePuan - alt) / (ust - alt)).clamp(0.0, 1.0);
   }
 
   Future<void> olaySayaciniArtir(String olayAdi) async {

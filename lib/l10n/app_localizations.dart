@@ -98,49 +98,49 @@ abstract class AppLocalizations {
   /// No description provided for @uygulamaAdi.
   ///
   /// In tr, this message translates to:
-  /// **'AI Roast Battle'**
+  /// **'Kapak Olsun'**
   String get uygulamaAdi;
 
   /// No description provided for @battleSonucu.
   ///
   /// In tr, this message translates to:
-  /// **'BATTLE SONUCU'**
+  /// **'Kapışma Sonucu'**
   String get battleSonucu;
 
   /// No description provided for @hakem.
   ///
   /// In tr, this message translates to:
-  /// **'HAKEM'**
+  /// **'Hakem'**
   String get hakem;
 
   /// No description provided for @kazanan.
   ///
   /// In tr, this message translates to:
-  /// **'KAZANAN'**
+  /// **'Kazanan'**
   String get kazanan;
 
   /// No description provided for @yarismaci.
   ///
   /// In tr, this message translates to:
-  /// **'YARIŞMACI'**
+  /// **'Yarışmacı'**
   String get yarismaci;
 
   /// No description provided for @savasiPaylas.
   ///
   /// In tr, this message translates to:
-  /// **'SAVAŞI PAYLAŞ'**
+  /// **'Kapışmayı Paylaş'**
   String get savasiPaylas;
 
   /// No description provided for @hazirlaniyor.
   ///
   /// In tr, this message translates to:
-  /// **'HAZIRLANIYOR'**
+  /// **'Hazırlanıyor…'**
   String get hazirlaniyor;
 
   /// No description provided for @tekrarSavas.
   ///
   /// In tr, this message translates to:
-  /// **'TEKRAR SAVAŞ'**
+  /// **'Tekrar Kapış'**
   String get tekrarSavas;
 
   /// No description provided for @paylasilamadi.
@@ -152,133 +152,157 @@ abstract class AppLocalizations {
   /// No description provided for @paylasMesaj.
   ///
   /// In tr, this message translates to:
-  /// **'🔥 Arkadaşımla fena kapıştık! Kim kazandı dersin? #RoastBattle #KapakAI'**
+  /// **'🔥 Arkadaşımla fena kapıştık! Kim kazandı dersin? #RoastBattle #KapakOlsun'**
   String get paylasMesaj;
 
   /// No description provided for @anaSayfaBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'AI ROAST BATTLE'**
+  /// **'AI Roast Battle'**
   String get anaSayfaBaslik;
 
   /// No description provided for @fotoSec.
   ///
   /// In tr, this message translates to:
-  /// **'FOTOĞRAF SEÇ'**
+  /// **'Fotoğraf Seç'**
   String get fotoSec;
 
   /// No description provided for @savasBaslat.
   ///
   /// In tr, this message translates to:
-  /// **'SAVAŞI BAŞLAT'**
+  /// **'Kapışmayı Başlat'**
   String get savasBaslat;
 
   /// No description provided for @analizEdiliyor.
   ///
   /// In tr, this message translates to:
-  /// **'ANALİZ EDİLİYOR...'**
+  /// **'Analiz ediliyor…'**
   String get analizEdiliyor;
 
   /// No description provided for @karakterSec.
   ///
   /// In tr, this message translates to:
-  /// **'BİR JUDGE SEÇ'**
+  /// **'Bir hakem seç'**
   String get karakterSec;
 
   /// No description provided for @onboardingHosGeldinizBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'HOS GELDINIZ'**
+  /// **'Kapak Olsun\'a hoş geldin'**
   String get onboardingHosGeldinizBaslik;
 
   /// No description provided for @onboardingHosGeldinizAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Arkadaslarinizin fotograflarini yukleyin ve yapay zekanin onlari yerin dibine sokmesini izleyin!'**
+  /// **'Bir fotoğraf yükle, yapay zekâ seni ya da arkadaşını acımadan kapaklasın.'**
   String get onboardingHosGeldinizAciklama;
 
   /// No description provided for @onboardingJudgeSecinBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'JUDGE SECIN'**
+  /// **'Hakemini seç'**
   String get onboardingJudgeSecinBaslik;
 
   /// No description provided for @onboardingJudgeSecinAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Birbirinden farkli karakterlerle savasin hakemini belirleyin. Her karakterin tarzi farklidir!'**
+  /// **'20\'ye yakın karakter arasından seç ya da kendi hakemini yarat. Her birinin kendine has bir dili var.'**
   String get onboardingJudgeSecinAciklama;
 
   /// No description provided for @onboardingZafereUlasinBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'ZAFERE ULASIN'**
+  /// **'Kapış ve paylaş'**
   String get onboardingZafereUlasinBaslik;
 
   /// No description provided for @onboardingZafereUlasinAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Savasin galibi kim olacak? Sonuclari paylasin ve eglenceyi katlayin!'**
+  /// **'İki fotoğrafı kapıştır, kazananı yapay zekâ seçsin. Sonucu paylaş, vitrine taşı.'**
   String get onboardingZafereUlasinAciklama;
 
   /// No description provided for @onboardingSonraki.
   ///
   /// In tr, this message translates to:
-  /// **'SONRAKI'**
+  /// **'Devam'**
   String get onboardingSonraki;
 
   /// No description provided for @onboardingAtla.
   ///
   /// In tr, this message translates to:
-  /// **'ATLA'**
+  /// **'Atla'**
   String get onboardingAtla;
 
   /// No description provided for @onboardingBaslayalim.
   ///
   /// In tr, this message translates to:
-  /// **'BASLAYALIM'**
+  /// **'Hadi Başlayalım'**
   String get onboardingBaslayalim;
 
   /// No description provided for @vitrinBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'ONUR TABLOSU'**
+  /// **'Onur Tablosu'**
   String get vitrinBaslik;
+
+  /// No description provided for @vitrinAltBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Topluluğun en iyi kapakları'**
+  String get vitrinAltBaslik;
 
   /// No description provided for @vitrinBosDurum.
   ///
   /// In tr, this message translates to:
-  /// **'Henüz paylaşılan savaş yok.\nİlk sen paylaş!'**
+  /// **'Henüz paylaşılan kapak yok.\nİlk paylaşan sen ol!'**
   String get vitrinBosDurum;
 
   /// No description provided for @vitrinTekrarDene.
   ///
   /// In tr, this message translates to:
-  /// **'TEKRAR DENE'**
+  /// **'Tekrar Dene'**
   String get vitrinTekrarDene;
 
   /// No description provided for @vitrinAkisiYenile.
   ///
   /// In tr, this message translates to:
-  /// **'Akısı yenile'**
+  /// **'Akışı yenile'**
   String get vitrinAkisiYenile;
+
+  /// No description provided for @vitrinTekliBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'{karakter} haşladı'**
+  String vitrinTekliBaslik(String karakter);
+
+  /// No description provided for @vitrinSavasBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem: {karakter}'**
+  String vitrinSavasBaslik(String karakter);
+
+  /// No description provided for @vitrinHataBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Akış yüklenemedi'**
+  String get vitrinHataBaslik;
 
   /// No description provided for @anaOzelKarakterBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'KENDİ KARAKTERİN'**
+  /// **'Kendi Karakterin'**
   String get anaOzelKarakterBaslik;
 
   /// No description provided for @anaOzelKarakterAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'AI\'nın seni hangi tarzda gömmesini istersin? (Örn: \'Huysuz bir tarih profesörü\', \'Aşırı kibar bir uşak\')'**
+  /// **'Yapay zekâ seni hangi tarzda kapaklasın? (Örn: \'Huysuz bir tarih profesörü\', \'Aşırı kibar bir uşak\')'**
   String get anaOzelKarakterAciklama;
 
   /// No description provided for @anaOzelKarakterHint.
   ///
   /// In tr, this message translates to:
-  /// **'Karakterini tarif et...'**
+  /// **'Karakterini tarif et…'**
   String get anaOzelKarakterHint;
 
   /// No description provided for @anaOzelKarakterBosHata.
@@ -290,37 +314,37 @@ abstract class AppLocalizations {
   /// No description provided for @iptal.
   ///
   /// In tr, this message translates to:
-  /// **'İPTAL'**
+  /// **'İptal'**
   String get iptal;
 
   /// No description provided for @tamam.
   ///
   /// In tr, this message translates to:
-  /// **'TAMAM'**
+  /// **'Tamam'**
   String get tamam;
 
   /// No description provided for @anaBaglamPozitifVibe.
   ///
   /// In tr, this message translates to:
-  /// **'POZİTİF VİBE'**
+  /// **'Pozitif Vibe'**
   String get anaBaglamPozitifVibe;
 
   /// No description provided for @anaBaglamRoastGuclendir.
   ///
   /// In tr, this message translates to:
-  /// **'ROAST\'U GÜÇLENDİR'**
+  /// **'Kapağı Güçlendir'**
   String get anaBaglamRoastGuclendir;
 
   /// No description provided for @anaBaglamKapakla.
   ///
   /// In tr, this message translates to:
-  /// **'KAPAKLA'**
+  /// **'Kapakla'**
   String get anaBaglamKapakla;
 
   /// No description provided for @anaBaglamYucelt.
   ///
   /// In tr, this message translates to:
-  /// **'YÜCELT'**
+  /// **'Yücelt'**
   String get anaBaglamYucelt;
 
   /// No description provided for @anaBaglamPozitifAciklama.
@@ -332,13 +356,13 @@ abstract class AppLocalizations {
   /// No description provided for @anaBaglamRoastAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'AI\'nın ona özel kapak yapması için biraz dedikodu ver (İsteğe bağlı).'**
+  /// **'Kişiye özel bir kapak için biraz dedikodu ver. Hepsi isteğe bağlı.'**
   String get anaBaglamRoastAciklama;
 
   /// No description provided for @anaBaglamKisiHint.
   ///
   /// In tr, this message translates to:
-  /// **'Bu kişi sana neyin? (Örn: arkadaş, patron)'**
+  /// **'Bu kişi senin neyin? (Örn: arkadaş, patron)'**
   String get anaBaglamKisiHint;
 
   /// No description provided for @anaBaglamPozitifOzellikHint.
@@ -362,80 +386,200 @@ abstract class AppLocalizations {
   /// No description provided for @anaBaglamNegatifSirHint.
   ///
   /// In tr, this message translates to:
-  /// **'Bir sırrı var mı? (opsiyonel)'**
+  /// **'Bir sırrı var mı? (isteğe bağlı)'**
   String get anaBaglamNegatifSirHint;
 
   /// No description provided for @anaBaglamBosver.
   ///
   /// In tr, this message translates to:
-  /// **'BOŞVER'**
+  /// **'Bağlamsız Devam Et'**
   String get anaBaglamBosver;
 
   /// No description provided for @anaYeniKapakHazirlaniyor.
   ///
   /// In tr, this message translates to:
-  /// **'Yeni kapak hazırlanıyor...'**
+  /// **'Yeni kapak hazırlanıyor…'**
   String get anaYeniKapakHazirlaniyor;
 
   /// No description provided for @anaStiliniSec.
   ///
   /// In tr, this message translates to:
-  /// **'STİLİNİ SEÇ'**
+  /// **'Hakemini seç'**
   String get anaStiliniSec;
+
+  /// No description provided for @anaKaydirarakKesfet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydırarak keşfet'**
+  String get anaKaydirarakKesfet;
 
   /// No description provided for @anaTekliKapakBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'TEKLİ KAPAK'**
+  /// **'Tekli Kapak'**
   String get anaTekliKapakBaslik;
 
   /// No description provided for @anaTekliKapakAltBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'Kendini AI\'ya teslim et'**
+  /// **'Bir fotoğraf seç, hakem konuşsun'**
   String get anaTekliKapakAltBaslik;
 
   /// No description provided for @anaBattleModuBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'KAPIŞMA MODU'**
+  /// **'Kapışma Modu'**
   String get anaBattleModuBaslik;
 
   /// No description provided for @anaBattleModuAltBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'Arkadaşınla kapış'**
+  /// **'İki fotoğraf, tek kazanan'**
   String get anaBattleModuAltBaslik;
 
   /// No description provided for @anaKalanHak.
   ///
   /// In tr, this message translates to:
-  /// **'KALAN HAK'**
+  /// **'Kalan hak'**
   String get anaKalanHak;
 
   /// No description provided for @anaYenilenme.
   ///
   /// In tr, this message translates to:
-  /// **'YENILENME'**
+  /// **'Yenilenme'**
   String get anaYenilenme;
 
   /// No description provided for @anaRoastEtiketi.
   ///
   /// In tr, this message translates to:
-  /// **'ROAST'**
+  /// **'kapak'**
   String get anaRoastEtiketi;
 
   /// No description provided for @anaSimulasyonModu.
   ///
   /// In tr, this message translates to:
-  /// **'SİMÜLASYON MODU'**
+  /// **'Simülasyon Modu'**
   String get anaSimulasyonModu;
 
   /// No description provided for @anaSimulasyonAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Kredi harcamadan test et'**
+  /// **'Kredi harcamadan örnek yanıtlarla dene'**
   String get anaSimulasyonAciklama;
+
+  /// No description provided for @anaSelamlama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kimi kapaklıyoruz?'**
+  String get anaSelamlama;
+
+  /// No description provided for @anaTumunuGor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get anaTumunuGor;
+
+  /// No description provided for @anaRastgele.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rastgele'**
+  String get anaRastgele;
+
+  /// No description provided for @anaNeYapalim.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapmak istersin?'**
+  String get anaNeYapalim;
+
+  /// No description provided for @anaSonKapaklar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kapakların'**
+  String get anaSonKapaklar;
+
+  /// No description provided for @anaHakemAra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem ara…'**
+  String get anaHakemAra;
+
+  /// No description provided for @anaHakemBulunamadi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu isimde bir hakem yok'**
+  String get anaHakemBulunamadi;
+
+  /// No description provided for @anaYukleniyorBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'{karakter} düşünüyor…'**
+  String anaYukleniyorBaslik(String karakter);
+
+  /// No description provided for @seviyeToplamKapak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam kapak'**
+  String get seviyeToplamKapak;
+
+  /// No description provided for @seviyePuan.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savage puanı'**
+  String get seviyePuan;
+
+  /// No description provided for @seviyeSonrakiSeviye.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki unvana {puan} puan'**
+  String seviyeSonrakiSeviye(int puan);
+
+  /// No description provided for @seviyeMaksimum.
+  ///
+  /// In tr, this message translates to:
+  /// **'Maksimum seviyeye ulaştın'**
+  String get seviyeMaksimum;
+
+  /// No description provided for @seviyeYenilenme.
+  ///
+  /// In tr, this message translates to:
+  /// **'{sure} sonra yenilenir'**
+  String seviyeYenilenme(String sure);
+
+  /// No description provided for @unvan0.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Kurban'**
+  String get unvan0;
+
+  /// No description provided for @unvan1.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sert Derili'**
+  String get unvan1;
+
+  /// No description provided for @unvan2.
+  ///
+  /// In tr, this message translates to:
+  /// **'Roast Çırağı'**
+  String get unvan2;
+
+  /// No description provided for @unvan3.
+  ///
+  /// In tr, this message translates to:
+  /// **'Laf Cambazı'**
+  String get unvan3;
+
+  /// No description provided for @unvan4.
+  ///
+  /// In tr, this message translates to:
+  /// **'Savage Master'**
+  String get unvan4;
+
+  /// No description provided for @unvan5.
+  ///
+  /// In tr, this message translates to:
+  /// **'Efsanevi Yıkılmaz'**
+  String get unvan5;
 
   /// No description provided for @sonucVitrineGonderBaslik.
   ///
@@ -446,25 +590,25 @@ abstract class AppLocalizations {
   /// No description provided for @sonucVitrineGonderAciklamaTekli.
   ///
   /// In tr, this message translates to:
-  /// **'Hala haşlanmak isteyen var mı? Tüm dünya görsün mü?'**
+  /// **'Bu kapağı tüm dünya görsün mü?'**
   String get sonucVitrineGonderAciklamaTekli;
 
   /// No description provided for @sonucVitrineGonderAciklamaSavas.
   ///
   /// In tr, this message translates to:
-  /// **'Savaşın tüm dünya tarafından görülsün mü?'**
+  /// **'Bu kapışmayı tüm dünya görsün mü?'**
   String get sonucVitrineGonderAciklamaSavas;
 
   /// No description provided for @sonucAnonimPaylas.
   ///
   /// In tr, this message translates to:
-  /// **'Anonim Paylaş'**
+  /// **'Anonim paylaş'**
   String get sonucAnonimPaylas;
 
   /// No description provided for @sonucIsim.
   ///
   /// In tr, this message translates to:
-  /// **'İsminiz'**
+  /// **'İsmin'**
   String get sonucIsim;
 
   /// No description provided for @sonucIsimOrnek.
@@ -476,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @sonucPaylas.
   ///
   /// In tr, this message translates to:
-  /// **'PAYLAŞ'**
+  /// **'Paylaş'**
   String get sonucPaylas;
 
   /// No description provided for @sonucAnonimRoaster.
@@ -494,223 +638,337 @@ abstract class AppLocalizations {
   /// No description provided for @sonucPaylasHata.
   ///
   /// In tr, this message translates to:
-  /// **'Paylaşım oluşturulurken bir hata oluştu: {error}'**
+  /// **'Paylaşım hazırlanırken bir hata oluştu: {error}'**
   String sonucPaylasHata(Object error);
 
   /// No description provided for @sonucPaylasHataKisa.
   ///
   /// In tr, this message translates to:
-  /// **'Paylasilamadi: {error}'**
+  /// **'Paylaşılamadı: {error}'**
   String sonucPaylasHataKisa(Object error);
 
   /// No description provided for @sonucVitrineEklendi.
   ///
   /// In tr, this message translates to:
-  /// **'Vitrine başarıyla eklendi! 🔥'**
+  /// **'Vitrine eklendi! 🔥'**
   String get sonucVitrineEklendi;
 
   /// No description provided for @sonucTekrar.
   ///
   /// In tr, this message translates to:
-  /// **'TEKRAR'**
+  /// **'Yeni Fotoğraf'**
   String get sonucTekrar;
 
   /// No description provided for @sonucPaylasButon.
   ///
   /// In tr, this message translates to:
-  /// **'PAYLAS'**
+  /// **'Paylaş'**
   String get sonucPaylasButon;
 
   /// No description provided for @sonucVitrineGonderGlobal.
   ///
   /// In tr, this message translates to:
-  /// **'VİTRİNE GÖNDER (GLOBAL)'**
+  /// **'Vitrine Gönder'**
   String get sonucVitrineGonderGlobal;
 
   /// No description provided for @sonucFarkliKarakterSec.
   ///
   /// In tr, this message translates to:
-  /// **'FARKLI KARAKTER SEC'**
+  /// **'Farklı hakem seç'**
   String get sonucFarkliKarakterSec;
 
   /// No description provided for @sonucAyniFotoFarkliKarakter.
   ///
   /// In tr, this message translates to:
-  /// **'AYNI FOTO + FARKLI KARAKTER'**
+  /// **'Aynı fotoğrafı başka hakeme ver'**
   String get sonucAyniFotoFarkliKarakter;
+
+  /// No description provided for @sonucHakemKarari.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakemin sözü'**
+  String get sonucHakemKarari;
+
+  /// No description provided for @sonucKopyalandi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapak panoya kopyalandı'**
+  String get sonucKopyalandi;
 
   /// No description provided for @savasSonucPaylasButon.
   ///
   /// In tr, this message translates to:
-  /// **'SONUCU PAYLAS'**
+  /// **'Sonucu Paylaş'**
   String get savasSonucPaylasButon;
 
   /// No description provided for @savasSonucYeniSavas.
   ///
   /// In tr, this message translates to:
-  /// **'YENI SAVAS BASLAT'**
+  /// **'Yeni Kapışma'**
   String get savasSonucYeniSavas;
+
+  /// No description provided for @savasArena.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapışma Arenası'**
+  String get savasArena;
+
+  /// No description provided for @savasResmiKarar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakem kararı'**
+  String get savasResmiKarar;
+
+  /// No description provided for @savasSkorTablosu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Skor tablosu'**
+  String get savasSkorTablosu;
+
+  /// No description provided for @savasYarismaciNo.
+  ///
+  /// In tr, this message translates to:
+  /// **'{index}. Yarışmacı'**
+  String savasYarismaciNo(int index);
 
   /// No description provided for @gecmisBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'GECMIS'**
+  /// **'Geçmiş'**
   String get gecmisBaslik;
+
+  /// No description provided for @gecmisAltBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kapak kayıtlı'**
+  String gecmisAltBaslik(int count);
 
   /// No description provided for @gecmisTemizleBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'Gecmisi Temizle'**
+  /// **'Geçmişi temizle'**
   String get gecmisTemizleBaslik;
 
   /// No description provided for @gecmisTemizleAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Tum roast gecmisi silinecek. Emin misin?'**
+  /// **'Tüm kapak geçmişin silinecek. Emin misin?'**
   String get gecmisTemizleAciklama;
 
   /// No description provided for @gecmisTemizleOnay.
   ///
   /// In tr, this message translates to:
-  /// **'TEMIZLE'**
+  /// **'Temizle'**
   String get gecmisTemizleOnay;
 
   /// No description provided for @gecmisTemizlendi.
   ///
   /// In tr, this message translates to:
-  /// **'Gecmis temizlendi'**
+  /// **'Geçmiş temizlendi'**
   String get gecmisTemizlendi;
 
   /// No description provided for @gecmisBosBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'Henuz roast gecmisin yok'**
+  /// **'Henüz kapak geçmişin yok'**
   String get gecmisBosBaslik;
 
   /// No description provided for @gecmisBosAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Ilk roast ini yaptiktan sonra burada gorunecek!'**
+  /// **'İlk kapağını yaptığında burada görünecek.'**
   String get gecmisBosAciklama;
 
   /// No description provided for @gecmisHemenBasla.
   ///
   /// In tr, this message translates to:
-  /// **'HEMEN BASLA'**
+  /// **'Hemen Başla'**
   String get gecmisHemenBasla;
 
   /// No description provided for @gecmisKopyala.
   ///
   /// In tr, this message translates to:
-  /// **'KOPYALA'**
+  /// **'Kopyala'**
   String get gecmisKopyala;
 
   /// No description provided for @gecmisPanoyaKopyalandi.
   ///
   /// In tr, this message translates to:
-  /// **'Panoya kopyalandi'**
+  /// **'Panoya kopyalandı'**
   String get gecmisPanoyaKopyalandi;
 
   /// No description provided for @gecmisAzOnce.
   ///
   /// In tr, this message translates to:
-  /// **'Az once'**
+  /// **'Az önce'**
   String get gecmisAzOnce;
 
   /// No description provided for @gecmisDakikaOnce.
   ///
   /// In tr, this message translates to:
-  /// **'{count} dk once'**
+  /// **'{count} dk önce'**
   String gecmisDakikaOnce(int count);
 
   /// No description provided for @gecmisSaatOnce.
   ///
   /// In tr, this message translates to:
-  /// **'{count} saat once'**
+  /// **'{count} saat önce'**
   String gecmisSaatOnce(int count);
 
   /// No description provided for @gecmisGunOnce.
   ///
   /// In tr, this message translates to:
-  /// **'{count} gun once'**
+  /// **'{count} gün önce'**
   String gecmisGunOnce(int count);
+
+  /// No description provided for @gecmisAra.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapaklarda ara…'**
+  String get gecmisAra;
+
+  /// No description provided for @gecmisFiltreTumu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get gecmisFiltreTumu;
+
+  /// No description provided for @gecmisFiltreFavoriler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favoriler'**
+  String get gecmisFiltreFavoriler;
+
+  /// No description provided for @gecmisSonucYok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen kapak bulunamadı'**
+  String get gecmisSonucYok;
+
+  /// No description provided for @gecmisSilindi.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapak silindi'**
+  String get gecmisSilindi;
+
+  /// No description provided for @gecmisGeriAl.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get gecmisGeriAl;
+
+  /// No description provided for @gecmisPaylas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get gecmisPaylas;
+
+  /// No description provided for @gecmisSil.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get gecmisSil;
+
+  /// No description provided for @gecmisFavoriEkle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilere ekle'**
+  String get gecmisFavoriEkle;
+
+  /// No description provided for @gecmisFavoriCikar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Favorilerden çıkar'**
+  String get gecmisFavoriCikar;
 
   /// No description provided for @savasHazirlikBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'ROAST BATTLE'**
+  /// **'Kapışma'**
   String get savasHazirlikBaslik;
 
   /// No description provided for @savasHazirlikIkiKurban.
   ///
   /// In tr, this message translates to:
-  /// **'IKI KURBAN SEC'**
+  /// **'İki kurban seç'**
   String get savasHazirlikIkiKurban;
 
   /// No description provided for @savasHazirlikAltYazi.
   ///
   /// In tr, this message translates to:
-  /// **'Yapay zeka kimin daha ezik olduguna karar verecek.'**
+  /// **'Yapay zekâ ikisini de kapaklayacak ve kazananı ilan edecek.'**
   String get savasHazirlikAltYazi;
 
   /// No description provided for @savasHazirlikBaslat.
   ///
   /// In tr, this message translates to:
-  /// **'BATTLE BASLAT!'**
+  /// **'Kapışmayı Başlat'**
   String get savasHazirlikBaslat;
 
   /// No description provided for @savasHazirlikHakemSec.
   ///
   /// In tr, this message translates to:
-  /// **'HAKEMI SEC'**
+  /// **'Hakemi seç'**
   String get savasHazirlikHakemSec;
 
   /// No description provided for @savasHazirlikHakemStili.
   ///
   /// In tr, this message translates to:
-  /// **'HAKEM STILI'**
+  /// **'Hakem Stili'**
   String get savasHazirlikHakemStili;
 
   /// No description provided for @savasHazirlikHakemAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Savasi kim yonetmeli? (Orn: \'Cok elit bir moda elestirmeni\', \'Sokak jargonlu bir abi\')'**
+  /// **'Kapışmayı kim yönetsin? (Örn: \'Çok elit bir moda eleştirmeni\', \'Sokak jargonlu bir abi\')'**
   String get savasHazirlikHakemAciklama;
 
   /// No description provided for @savasHazirlikHakemHint.
   ///
   /// In tr, this message translates to:
-  /// **'Hakemini tarif et...'**
+  /// **'Hakemini tarif et…'**
   String get savasHazirlikHakemHint;
 
   /// No description provided for @savasHazirlikBaslatButon.
   ///
   /// In tr, this message translates to:
-  /// **'BASLAT'**
+  /// **'Başlat'**
   String get savasHazirlikBaslatButon;
 
   /// No description provided for @savasHazirlikKurbanEtiket.
   ///
   /// In tr, this message translates to:
-  /// **'{index}. KURBAN'**
+  /// **'{index}. Kurban'**
   String savasHazirlikKurbanEtiket(int index);
+
+  /// No description provided for @savasHazirlikFotoEkle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf ekle'**
+  String get savasHazirlikFotoEkle;
+
+  /// No description provided for @savasHazirlikIkiFotoGerekli.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlamak için iki fotoğraf da gerekli'**
+  String get savasHazirlikIkiFotoGerekli;
 
   /// No description provided for @ayarlarBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'AYARLAR'**
+  /// **'Ayarlar'**
   String get ayarlarBaslik;
 
   /// No description provided for @ayarlarDilSecimiBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'DIL SECIMI / LANGUAGE SELECTION'**
+  /// **'Dil Seçimi / Language'**
   String get ayarlarDilSecimiBaslik;
 
   /// No description provided for @ayarlarTurkce.
   ///
   /// In tr, this message translates to:
-  /// **'Turkce'**
+  /// **'Türkçe'**
   String get ayarlarTurkce;
 
   /// No description provided for @ayarlarIngilizce.
@@ -722,32 +980,188 @@ abstract class AppLocalizations {
   /// No description provided for @ayarlarVeriSifirlaBaslik.
   ///
   /// In tr, this message translates to:
-  /// **'VERILERI SIFIRLA'**
+  /// **'Tüm verileri sıfırla'**
   String get ayarlarVeriSifirlaBaslik;
 
   /// No description provided for @ayarlarVeriSifirlaAciklama.
   ///
   /// In tr, this message translates to:
-  /// **'Tum gecmisin ve istatistiklerin kalici olarak silinecek. Emin misin?'**
+  /// **'Tüm geçmişin, favorilerin ve istatistiklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.'**
   String get ayarlarVeriSifirlaAciklama;
 
   /// No description provided for @ayarlarVazgec.
   ///
   /// In tr, this message translates to:
-  /// **'VAZGEC'**
+  /// **'Vazgeç'**
   String get ayarlarVazgec;
 
   /// No description provided for @ayarlarEvetSil.
   ///
   /// In tr, this message translates to:
-  /// **'EVET, SIL'**
+  /// **'Evet, Sil'**
   String get ayarlarEvetSil;
 
   /// No description provided for @ayarlarVerilerTemizlendi.
   ///
   /// In tr, this message translates to:
-  /// **'Tum veriler temizlendi. Uygulama sifirlandi.'**
+  /// **'Tüm veriler temizlendi.'**
   String get ayarlarVerilerTemizlendi;
+
+  /// No description provided for @ayarlarGorunum.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm'**
+  String get ayarlarGorunum;
+
+  /// No description provided for @ayarlarTema.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get ayarlarTema;
+
+  /// No description provided for @ayarlarTemaSistem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get ayarlarTemaSistem;
+
+  /// No description provided for @ayarlarTemaKaranlik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karanlık'**
+  String get ayarlarTemaKaranlik;
+
+  /// No description provided for @ayarlarTemaAydinlik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aydınlık'**
+  String get ayarlarTemaAydinlik;
+
+  /// No description provided for @ayarlarDil.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get ayarlarDil;
+
+  /// No description provided for @ayarlarTercihler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tercihler'**
+  String get ayarlarTercihler;
+
+  /// No description provided for @ayarlarBildirimler.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get ayarlarBildirimler;
+
+  /// No description provided for @ayarlarTitresim.
+  ///
+  /// In tr, this message translates to:
+  /// **'Titreşim ve haptik'**
+  String get ayarlarTitresim;
+
+  /// No description provided for @ayarlarSimulasyonAlt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçek yapay zekâ yerine örnek yanıtlar'**
+  String get ayarlarSimulasyonAlt;
+
+  /// No description provided for @ayarlarHakkinda.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get ayarlarHakkinda;
+
+  /// No description provided for @ayarlarGizlilik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizlilik Politikası'**
+  String get ayarlarGizlilik;
+
+  /// No description provided for @ayarlarSurum.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm'**
+  String get ayarlarSurum;
+
+  /// No description provided for @ayarlarUygulamayiPaylas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşlarına öner'**
+  String get ayarlarUygulamayiPaylas;
+
+  /// No description provided for @ayarlarUygulamayiPaylasAlt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapak Olsun\'u paylaş'**
+  String get ayarlarUygulamayiPaylasAlt;
+
+  /// No description provided for @ayarlarPaylasMesaji.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapay zekâ beni fena kapakladı 😂 Sen de dene: Kapak Olsun #KapakOlsun'**
+  String get ayarlarPaylasMesaji;
+
+  /// No description provided for @ayarlarVeriGuvenlik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri ve güvenlik'**
+  String get ayarlarVeriGuvenlik;
+
+  /// No description provided for @ayarlarSifirlaAlt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmişi ve istatistikleri kalıcı olarak siler'**
+  String get ayarlarSifirlaAlt;
+
+  /// No description provided for @kaynakBaslik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafı nereden alalım?'**
+  String get kaynakBaslik;
+
+  /// No description provided for @kaynakAciklama.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüzün net göründüğü fotoğraflar en iyi sonucu verir.'**
+  String get kaynakAciklama;
+
+  /// No description provided for @kaynakKamera.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera'**
+  String get kaynakKamera;
+
+  /// No description provided for @kaynakGaleri.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeri'**
+  String get kaynakGaleri;
+
+  /// No description provided for @simulasyonBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Simülasyon modu · örnek yanıtlar'**
+  String get simulasyonBanner;
+
+  /// No description provided for @navAnaSayfa.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana Sayfa'**
+  String get navAnaSayfa;
+
+  /// No description provided for @navVitrin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onur Tablosu'**
+  String get navVitrin;
+
+  /// No description provided for @navGecmis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş'**
+  String get navGecmis;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

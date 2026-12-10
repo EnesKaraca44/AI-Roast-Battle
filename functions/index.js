@@ -12,6 +12,7 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
 const MAX_PAYLOAD_BYTES = Number(process.env.MAX_PAYLOAD_BYTES || 200000);
 const RATE_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE || 20);
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const UPSTREAM_TIMEOUT_MS = 45 * 1000;
 const RATE_LIMIT_COLLECTION = 'rate_limits';
 const firestore = admin.firestore();
 
@@ -48,11 +49,28 @@ function validatePayload(payload) {
     return false;
   }
 
-  if (!Array.isArray(payload.contents) || payload.contents.length === 0) {
+  if (!Array.isArray(payload.contents) || payload.contents.length !== 1) {
     return false;
   }
 
-  return true;
+  const content = payload.contents[0];
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return false;
+  if (!Array.isArray(content.parts) || content.parts.length < 1 || content.parts.length > 3) return false;
+
+  const hasPrompt = content.parts.some((part) =>
+    part && typeof part === 'object' && typeof part.text === 'string' && part.text.trim().length > 0
+  );
+  if (!hasPrompt) return false;
+
+  return content.parts.every((part) => {
+    if (!part || typeof part !== 'object' || Array.isArray(part)) return false;
+    if (typeof part.text === 'string') return part.text.length <= 10000;
+
+    const image = part.inline_data || part.inlineData;
+    if (!image || typeof image !== 'object') return false;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.mime_type || image.mimeType)) return false;
+    return typeof image.data === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(image.data);
+  });
 }
 
 function resolveRateLimitState({ windowStartMs, count, now }) {
@@ -144,14 +162,15 @@ exports.generateContent = onRequest(
         return;
       }
 
-      const decoded = await admin.auth().verifyIdToken(token);
-      if (!decoded?.uid) {
+      let decoded;
+      try {
+        decoded = await admin.auth().verifyIdToken(token);
+      } catch (err) {
         res.status(401).json({ error: 'Unauthorized' });
         return;
       }
-
-      if (await isRateLimited(decoded.uid)) {
-        res.status(429).json({ error: 'Too many requests' });
+      if (!decoded?.uid) {
+        res.status(401).json({ error: 'Unauthorized' });
         return;
       }
 
@@ -168,15 +187,30 @@ exports.generateContent = onRequest(
         return;
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      if (await isRateLimited(decoded.uid)) {
+        res.status(429).json({ error: 'Too many requests' });
+        return;
+      }
 
-      const data = await response.json();
-      res.status(response.status).json(data);
+      const url = `https://generativelanguage.googleapis.com/v1/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      let response;
+      try {
+        response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+        });
+      } catch (err) {
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+          res.status(504).json({ error: 'AI request timed out' });
+          return;
+        }
+        throw err;
+      }
+
+      const body = await response.text();
+      res.status(response.status).type('application/json').send(body);
     } catch (error) {
       console.error('generateContent failed', error);
       res.status(500).json({ error: 'Proxy request failed' });
@@ -189,5 +223,6 @@ module.exports._internal = {
   parseAppCheckToken,
   validatePayload,
   resolveRateLimitState,
+  UPSTREAM_TIMEOUT_MS,
   isRateLimited,
 };

@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../../cekirdek/sabitler/renkler.dart';
+import '../../../../cekirdek/tasarim/metin_yardimcisi.dart';
 import '../../veri/savas_model.dart';
 import '../../../../cekirdek/bilesenler/cam_kart.dart';
 
@@ -52,7 +53,7 @@ class SavasPaylasimKarti extends StatelessWidget {
                   ),
                 ),
                 Text(
-                   "HAKEM: ${savas.karakter.toUpperCase()}",
+                   "HAKEM: ${savas.karakter.turkceBuyukHarf()}",
                    style: const TextStyle(color: UygulamaRenkleri.anaRenk, fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 8),
                 ),
 

@@ -1,7 +1,9 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../sabitler/renkler.dart';
 
+/// Temadan bağımsız, koyu zemin için yarı saydam kart.
+///
+/// Paylaşım görsellerinde (story kartları) kullanılır: bu görseller her zaman
+/// koyu arka planla üretildiğinden uygulama temasına bağlı olmamalıdır.
 class CamKart extends StatelessWidget {
   final Widget child;
   final double? bulaniklik;
@@ -22,34 +24,26 @@ class CamKart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(kenarYaricap ?? 24),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: bulaniklik ?? UygulamaRenkleri.camBulaniklik,
-          sigmaY: bulaniklik ?? UygulamaRenkleri.camBulaniklik,
+    final radius = BorderRadius.circular(kenarYaricap ?? 24);
+    return Container(
+      padding: padding ?? const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: renk ?? Colors.white.withValues(alpha: 0.06),
+        borderRadius: radius,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.10),
+          width: kenarGenislik ?? 1,
         ),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: renk ?? UygulamaRenkleri.camEfekt(Colors.white),
-            borderRadius: BorderRadius.circular(kenarYaricap ?? 24),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.1),
-              width: kenarGenislik ?? UygulamaRenkleri.camKenarGenislik,
-            ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withOpacity(0.12),
-                Colors.white.withOpacity(0.04),
-              ],
-            ),
-          ),
-          child: child,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.10),
+            Colors.white.withValues(alpha: 0.03),
+          ],
         ),
       ),
+      child: child,
     );
   }
 }

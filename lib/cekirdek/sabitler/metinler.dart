@@ -197,8 +197,6 @@ class UygulamaMetinleri {
         return "Roast metni üretiliyor...";
       case RoastAsamasi.savasAnalizi:
         return "Yapay zeka iki yarışmacıyı da süzüyor...";
-      default:
-        return "İşlem devam ediyor...";
     }
   }
 
@@ -218,7 +216,6 @@ class UygulamaMetinleri {
       case RoastHataTipi.fotografSecimi:
         return "Fotoğraf seçilirken bir hata oluştu veya seçim iptal edildi.";
       case RoastHataTipi.bilinmeyen:
-      default:
         return ekMesaj ?? "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.";
     }
   }

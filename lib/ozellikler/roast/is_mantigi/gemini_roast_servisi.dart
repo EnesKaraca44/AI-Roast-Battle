@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -21,6 +20,22 @@ class GeminiRoastServisi implements RoastServisi {
       throw Exception('Proxy URL ayarlanmamis. ROAST_PROXY_BASE_URL gerekli.');
     }
     return Uri.parse('$_proxyBaseUrl/generateContent');
+  }
+
+  Map<String, dynamic> _decodeApiResponse(http.Response response) {
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } on FormatException {
+      if (response.statusCode >= 400) {
+        throw Exception('API hatasi (HTTP ${response.statusCode})');
+      }
+      rethrow;
+    }
+    if (response.statusCode >= 400) {
+      throw Exception('API hatasi (HTTP ${response.statusCode})');
+    }
+    throw const FormatException('API yaniti beklenen formatta degil');
   }
 
   Future<String> _taniYurut() async {
@@ -136,9 +151,8 @@ class GeminiRoastServisi implements RoastServisi {
         throw Exception('Firebase Ag Hatasi: $e$rapor');
       }
       
-      // Gecici ag kopmalarinda kisa bir backoff ile tek sefer daha dene.
+      // Token yenilemeyi tekrar dene; kullaniciyi oturumdan cikarmak gerekmez.
       await Future.delayed(const Duration(milliseconds: 700));
-      await FirebaseAuth.instance.signOut();
       return tekDeneme();
     }
   }
@@ -291,7 +305,7 @@ class GeminiRoastServisi implements RoastServisi {
         body: jsonEncode(payload),
       );
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = _decodeApiResponse(response);
       if (response.statusCode >= 400) {
         throw Exception(data['error']?.toString() ?? 'API hatasi');
       }
@@ -371,7 +385,7 @@ class GeminiRoastServisi implements RoastServisi {
         headers: await _headers(),
         body: jsonEncode(payload),
       );
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = _decodeApiResponse(response);
       if (response.statusCode >= 400) {
         throw Exception(data['error']?.toString() ?? 'API hatasi');
       }
@@ -389,13 +403,19 @@ class GeminiRoastServisi implements RoastServisi {
       }
       final parsed = _parseBattleResponse(rawText);
       final puanlar = _parseScores(parsed['scores']);
+      final roast1 = parsed['roast1']?.toString().trim() ?? '';
+      final roast2 = parsed['roast2']?.toString().trim() ?? '';
+      final winnerReason = parsed['winner_reason']?.toString().trim() ?? '';
+      if (roast1.isEmpty || roast2.isEmpty || winnerReason.isEmpty) {
+        throw const FormatException('Savas yaniti eksik alanlar iceriyor');
+      }
 
       return SavasModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        birinciRoast: parsed['roast1']?.toString() ?? '',
-        ikinciRoast: parsed['roast2']?.toString() ?? '',
+        birinciRoast: roast1,
+        ikinciRoast: roast2,
         kazananIndeksi: _parseWinnerIndex(parsed['winner']),
-        kazanmaNedeni: parsed['winner_reason']?.toString() ?? '',
+        kazanmaNedeni: winnerReason,
         puanlar: puanlar,
         karakter: karakter,
         tarih: DateTime.now(),

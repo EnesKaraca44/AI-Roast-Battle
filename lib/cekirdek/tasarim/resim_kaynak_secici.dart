@@ -1,66 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'tokenlar.dart';
 import '../sabitler/renkler.dart';
-import 'cam_kart_v2.dart';
+import '../../l10n/app_localizations.dart';
+import 'haptik.dart';
+import 'tokenlar.dart';
 
 class ResimKaynakSecici {
   static Future<ImageSource?> goster(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     return showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-        decoration: const BoxDecoration(
-          color: UygulamaRenkleri.yuzey,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.white10,
-                borderRadius: BorderRadius.circular(2),
+      builder:
+          (context) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg - 4,
+                0,
+                AppSpacing.lg - 4,
+                AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.kaynakBaslik,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.kaynakAciklama,
+                    style: TextStyle(
+                      color: context.metinIkincil,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _KaynakButonu(
+                          ikon: Icons.photo_camera_rounded,
+                          etiket: l10n.kaynakKamera,
+                          renk: UygulamaRenkleri.anaRenk,
+                          onTap:
+                              () => Navigator.pop(context, ImageSource.camera),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: _KaynakButonu(
+                          ikon: Icons.photo_library_rounded,
+                          etiket: l10n.kaynakGaleri,
+                          renk: UygulamaRenkleri.vurguRenk,
+                          onTap:
+                              () => Navigator.pop(context, ImageSource.gallery),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'FOTOĞRAF NEREDEN?',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2,
-              ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              children: [
-                Expanded(
-                  child: _KaynakButonu(
-                    ikon: Icons.camera_alt_rounded,
-                    etiket: 'KAMERA',
-                    renk: UygulamaRenkleri.anaRenk,
-                    onTap: () => Navigator.pop(context, ImageSource.camera),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _KaynakButonu(
-                    ikon: Icons.photo_library_rounded,
-                    etiket: 'GALERİ',
-                    renk: UygulamaRenkleri.vurguRenk,
-                    onTap: () => Navigator.pop(context, ImageSource.gallery),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }
@@ -80,24 +82,42 @@ class _KaynakButonu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: CamKartV2(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          children: [
-            Icon(ikon, color: renk, size: 32),
-            const SizedBox(height: 12),
-            Text(
-              etiket,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1,
-                color: renk.withOpacity(0.8),
+    return Material(
+      color: context.yuzeyAcikRengi,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.lgRadius,
+        side: BorderSide(color: context.cizgiRengi),
+      ),
+      child: InkWell(
+        borderRadius: AppRadius.lgRadius,
+        onTap: () {
+          Haptik.selectionClick();
+          onTap();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          child: Column(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: renk.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(ikon, color: renk, size: 26),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                etiket,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: context.metinBirincil,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

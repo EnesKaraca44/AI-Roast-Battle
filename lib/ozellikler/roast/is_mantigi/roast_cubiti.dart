@@ -96,6 +96,10 @@ class RoastCubiti extends Cubit<RoastDurum> {
         emit(RoastYukleniyor(RoastAsamasi.metinUretimi, kismiMetin: partialText));
       }
 
+      if (sonMetin.trim().isEmpty) {
+        throw Exception('Yapay zeka boş yanıt üretti. Lütfen tekrar deneyin.');
+      }
+
       final roast = RoastModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         metin: sonMetin,
@@ -117,9 +121,6 @@ class RoastCubiti extends Cubit<RoastDurum> {
 
       final hata = e.toString();
       RoastHataTipi hataTipi = RoastHataTipi.bilinmeyen;
-      final fallbackUygun = !_ayarlarCubiti.state.simulasyonModu &&
-          (hata.contains('TimeoutException') || hata.contains('API hatasi'));
-      
       if (hata.contains('TimeoutException')) {
         hataTipi = RoastHataTipi.zamanAsimi;
       } else if (hata.contains('API hatasi')) {

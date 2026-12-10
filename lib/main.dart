@@ -24,17 +24,39 @@ import 'ozellikler/giris/sunum/splash_sayfasi.dart';
 void main() async {
   await runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    const webAppCheckSiteKey = String.fromEnvironment(
+      'APP_CHECK_WEB_SITE_KEY',
+    );
 
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
 
-    await FirebaseAppCheck.instance.activate(
-      androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
-      appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
-    );
+    if (kIsWeb) {
+      if (webAppCheckSiteKey.isNotEmpty) {
+        await FirebaseAppCheck.instance.activate(
+          webProvider: ReCaptchaV3Provider(webAppCheckSiteKey),
+        );
+      } else if (!kDebugMode) {
+        throw StateError(
+          'APP_CHECK_WEB_SITE_KEY must be set for release web builds.',
+        );
+      }
+    } else {
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: kDebugMode
+            ? AndroidProvider.debug
+            : AndroidProvider.playIntegrity,
+        appleProvider: kDebugMode
+            ? AppleProvider.debug
+            : AppleProvider.deviceCheck,
+      );
+    }
 
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    if (!kIsWeb) {
+      FlutterError.onError =
+          FirebaseCrashlytics.instance.recordFlutterFatalError;
+    }
 
     await servisleriKur();
 
@@ -43,7 +65,13 @@ void main() async {
 
     runApp(const KapakAI());
   }, (error, stackTrace) {
-    FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true);
+    if (kIsWeb) {
+      FlutterError.presentError(
+        FlutterErrorDetails(exception: error, stack: stackTrace),
+      );
+    } else {
+      FirebaseCrashlytics.instance.recordError(error, stackTrace, fatal: true);
+    }
   });
 }
 
@@ -68,7 +96,7 @@ class KapakAI extends StatelessWidget {
             scaffoldMessengerKey: servisBulucu<GeriBildirimServisi>().messengerKey,
             theme: UygulamaTemasi.aydinlikTema,
             darkTheme: UygulamaTemasi.karanlikTema,
-            themeMode: ayarlarState.karanlikTema ? ThemeMode.dark : ThemeMode.light,
+            themeMode: ayarlarState.temaModu,
             locale: Locale(ayarlarState.dilSecimi),
             localizationsDelegates: const [
               AppLocalizations.delegate,

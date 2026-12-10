@@ -90,6 +90,8 @@ class VitrinGonderisiModel extends Equatable {
     RoastModel? tekliRoast,
     String? fotograf1Url,
     String? fotograf2Url,
+    String? thumbnail1Url,
+    String? thumbnail2Url,
     String? paylasanId,
     String? paylasanAdi,
     Map<String, int>? tepkiler,

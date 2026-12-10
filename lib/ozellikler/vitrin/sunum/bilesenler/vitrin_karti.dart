@@ -1,8 +1,12 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../cekirdek/sabitler/metinler.dart';
 import '../../../../cekirdek/sabitler/renkler.dart';
+import '../../../../cekirdek/tasarim/bolum_basligi.dart';
+import '../../../../cekirdek/tasarim/haptik.dart';
 import '../../../../cekirdek/tasarim/tokenlar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../is_mantigi/vitrin_cubiti.dart';
 import '../../veri/vitrin_gonderisi_model.dart';
 
@@ -14,18 +18,12 @@ class VitrinKarti extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: UygulamaRenkleri.yuzey,
-        borderRadius: AppRadius.lgRadius,
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: context.yuzeyRengi,
+        borderRadius: AppRadius.xlRadius,
+        border: Border.all(color: context.cizgiRengi),
+        boxShadow: AppShadow.yumusak(context),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,49 +46,81 @@ class _GonderenBilgisi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String baslik = gonderi.tip == VitrinGonderiTipi.savas 
-        ? '${gonderi.savas?.karakter.toUpperCase()} HAKEMLİĞİNDE SAVAŞ' 
-        : '${gonderi.tekliRoast?.karakter.toUpperCase()} HAŞLAMASI';
+    final l10n = AppLocalizations.of(context)!;
+    final savas = gonderi.tip == VitrinGonderiTipi.savas;
+    final karakter =
+        (savas ? gonderi.savas?.karakter : gonderi.tekliRoast?.karakter) ?? '';
+    final baslik =
+        savas ? l10n.vitrinSavasBaslik(karakter) : l10n.vitrinTekliBaslik(karakter);
 
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: UygulamaRenkleri.anaRenk.withOpacity(0.2),
-            child: Icon(
-              gonderi.tip == VitrinGonderiTipi.savas ? Icons. whatshot : Icons.psychology,
-              color: UygulamaRenkleri.anaRenk,
-              size: 20,
-            ),
+          KarakterAvatar(
+            ikon: UygulamaMetinleri.karakterIkonu(karakter),
+            renk: UygulamaMetinleri.karakterRengi(karakter),
+            boyut: 40,
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  baslik,
+                  gonderi.paylasanAdi,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.5,
-                    color: UygulamaRenkleri.anaRenk,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  gonderi.paylasanAdi,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                  baslik,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12.5, color: context.metinIkincil),
                 ),
               ],
             ),
           ),
+          if (savas)
+            const Rozet(
+              metin: 'VS',
+              renk: UygulamaRenkleri.neonPembe,
+              ikon: Icons.flash_on_rounded,
+            ),
         ],
       ),
+    );
+  }
+}
+
+class _Gorsel extends StatelessWidget {
+  final String url;
+  const _Gorsel({required this.url});
+
+  @override
+  Widget build(BuildContext context) {
+    return CachedNetworkImage(
+      imageUrl: url,
+      fit: BoxFit.cover,
+      fadeInDuration: AppMotion.normal,
+      placeholder: (context, _) => ColoredBox(color: context.yuzeyAcikRengi),
+      errorWidget:
+          (context, _, __) => ColoredBox(
+            color: context.yuzeyAcikRengi,
+            child: Icon(
+              Icons.broken_image_outlined,
+              color: context.metinUcuncul,
+            ),
+          ),
     );
   }
 }
@@ -104,26 +134,27 @@ class _TekliGorunumu extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 250,
-          width: double.infinity,
-          child: CachedNetworkImage(
-            imageUrl: gonderi.thumbnail1Url,
-            fit: BoxFit.cover,
-            placeholder: (context, url) => Container(color: Colors.white10),
-            errorWidget: (context, url, error) => const Icon(Icons.error),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: ClipRRect(
+            borderRadius: AppRadius.lgRadius,
+            child: SizedBox(
+              height: 260,
+              width: double.infinity,
+              child: _Gorsel(url: gonderi.thumbnail1Url),
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
           child: Text(
             gonderi.tekliRoast?.metin ?? '',
-            style: const TextStyle(
-              fontSize: 15,
-              color: Colors.white70,
-              height: 1.5,
-              fontStyle: FontStyle.italic,
-            ),
+            style: const TextStyle(fontSize: 15, height: 1.55),
           ),
         ),
       ],
@@ -137,33 +168,61 @@ class _SavasGorunumu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final kazanan = gonderi.savas?.kazananIndeksi ?? 1;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 200,
-          child: Row(
-            children: [
-              Expanded(child: _SavasFotografi(url: gonderi.thumbnail1Url, kazandi: gonderi.savas?.kazananIndeksi == 1)),
-              Container(
-                width: 2,
-                color: UygulamaRenkleri.arkaPlan,
-              ),
-              Expanded(child: _SavasFotografi(url: gonderi.thumbnail2Url ?? '', kazandi: gonderi.savas?.kazananIndeksi == 2)),
-            ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          child: SizedBox(
+            height: 210,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SavasFotografi(
+                    url: gonderi.thumbnail1Url,
+                    kazandi: kazanan == 1,
+                    renk: UygulamaRenkleri.neonMavi,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _SavasFotografi(
+                    url: gonderi.thumbnail2Url ?? '',
+                    kazandi: kazanan == 2,
+                    renk: UygulamaRenkleri.neonPembe,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _RoastOzet(metin: gonderi.savas?.birinciRoast ?? '', sira: 1),
+              _RoastOzet(
+                metin: gonderi.savas?.birinciRoast ?? '',
+                renk: UygulamaRenkleri.neonMavi,
+              ),
               const SizedBox(height: AppSpacing.sm),
-              _RoastOzet(metin: gonderi.savas?.ikinciRoast ?? '', sira: 2),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'KAZANAN: ${gonderi.savas?.kazananIndeksi == 1 ? "SOL" : "SAĞ"} TARAF',
-                style: const TextStyle(fontWeight: FontWeight.w900, color: UygulamaRenkleri.anaRenk, fontSize: 12),
+              _RoastOzet(
+                metin: gonderi.savas?.ikinciRoast ?? '',
+                renk: UygulamaRenkleri.neonPembe,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Rozet(
+                metin:
+                    '${l10n.kazanan}: ${l10n.savasYarismaciNo(kazanan)}',
+                renk: UygulamaRenkleri.altin,
+                ikon: Icons.emoji_events_rounded,
               ),
             ],
           ),
@@ -176,51 +235,82 @@ class _SavasGorunumu extends StatelessWidget {
 class _SavasFotografi extends StatelessWidget {
   final String url;
   final bool kazandi;
-  const _SavasFotografi({required this.url, required this.kazandi});
+  final Color renk;
+  const _SavasFotografi({
+    required this.url,
+    required this.kazandi,
+    required this.renk,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        CachedNetworkImage(
-          imageUrl: url,
-          fit: BoxFit.cover,
-          placeholder: (context, url) => Container(color: Colors.white10),
-        ),
-        if (kazandi)
-          Positioned(
-            top: 8,
-            left: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(color: Colors.amber, borderRadius: AppRadius.smRadius),
-              child: const Text('WINNER', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, color: Colors.black)),
+    return ClipRRect(
+      borderRadius: AppRadius.lgRadius,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _Gorsel(url: url),
+          if (!kazandi)
+            ColoredBox(color: Colors.black.withValues(alpha: 0.35)),
+          if (kazandi)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.lgRadius,
+                border: Border.all(color: UygulamaRenkleri.altin, width: 2.5),
+              ),
             ),
-          ),
-      ],
+          if (kazandi)
+            Positioned(
+              top: 8,
+              left: 8,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  color: UygulamaRenkleri.altin,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.emoji_events_rounded,
+                  size: 16,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class _RoastOzet extends StatelessWidget {
   final String metin;
-  final int sira;
-  const _RoastOzet({required this.metin, required this.sira});
+  final Color renk;
+  const _RoastOzet({required this.metin, required this.renk});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$sira.', style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white30, fontSize: 12)),
-        const SizedBox(width: 4),
+        Container(
+          width: 3,
+          height: 34,
+          margin: const EdgeInsets.only(right: AppSpacing.sm, top: 2),
+          decoration: BoxDecoration(
+            color: renk,
+            borderRadius: AppRadius.tamRadius,
+          ),
+        ),
         Expanded(
           child: Text(
             metin,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: Colors.white70),
+            style: TextStyle(
+              fontSize: 13.5,
+              height: 1.45,
+              color: context.metinBirincil.withValues(alpha: 0.85),
+            ),
           ),
         ),
       ],
@@ -234,21 +324,33 @@ class _TepkiButonlari extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.2),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(16),
-          bottomRight: Radius.circular(16),
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+        AppSpacing.sm,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _TepkiButonu(gonderiId: gonderi.id, tip: 'rip', ikon: '💀', sayi: gonderi.tepkiler['rip'] ?? 0),
-          _TepkiButonu(gonderiId: gonderi.id, tip: 'boom', ikon: '💥', sayi: gonderi.tepkiler['boom'] ?? 0),
-          _TepkiButonu(gonderiId: gonderi.id, tip: 'fire', ikon: '🔥', sayi: gonderi.tepkiler['fire'] ?? 0),
+          _TepkiButonu(
+            gonderiId: gonderi.id,
+            tip: 'fire',
+            ikon: '🔥',
+            sayi: gonderi.tepkiler['fire'] ?? 0,
+          ),
+          _TepkiButonu(
+            gonderiId: gonderi.id,
+            tip: 'rip',
+            ikon: '💀',
+            sayi: gonderi.tepkiler['rip'] ?? 0,
+          ),
+          _TepkiButonu(
+            gonderiId: gonderi.id,
+            tip: 'boom',
+            ikon: '💥',
+            sayi: gonderi.tepkiler['boom'] ?? 0,
+          ),
         ],
       ),
     );
@@ -270,24 +372,51 @@ class _TepkiButonu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => context.read<VitrinCubiti>().tepkiVer(gonderiId, tip),
-      borderRadius: BorderRadius.circular(20),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-        child: Row(
-          children: [
-            Text(ikon, style: const TextStyle(fontSize: 16)),
-            const SizedBox(width: 8),
-            Text(
-              sayi > 0 ? '$sayi' : 'OYLA',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: sayi > 0 ? Colors.white : Colors.white70,
+    final english = Localizations.localeOf(context).languageCode == 'en';
+    final reactionName = switch (tip) {
+      'rip' => english ? 'Skull reaction' : 'Kafatası tepkisi',
+      'boom' => english ? 'Boom reaction' : 'Patlama tepkisi',
+      _ => english ? 'Fire reaction' : 'Ateş tepkisi',
+    };
+
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
+      child: Tooltip(
+        message: '$reactionName · $sayi',
+        child: Material(
+          color: context.yuzeyAcikRengi,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              Haptik.selectionClick();
+              context.read<VitrinCubiti>().tepkiVer(gonderiId, tip);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(ikon, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(width: 6),
+                  AnimatedSwitcher(
+                    duration: AppMotion.normal,
+                    transitionBuilder:
+                        (c, a) => ScaleTransition(scale: a, child: c),
+                    child: Text(
+                      '$sayi',
+                      key: ValueKey(sayi),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: context.metinBirincil,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

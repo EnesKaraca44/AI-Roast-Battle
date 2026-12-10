@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../cekirdek/sabitler/renkler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../cekirdek/sabitler/metinler.dart';
+import '../../../cekirdek/sabitler/renkler.dart';
 import '../../../cekirdek/servisler/servis_kayit.dart';
+import '../../../cekirdek/tasarim/arka_plan.dart';
+import '../../../cekirdek/tasarim/sayfa_gecisleri.dart';
+import '../../../cekirdek/tasarim/tokenlar.dart';
+import '../../../cekirdek/tema/uygulama_temasi.dart';
 import '../../kapsayici/sunum/ana_kapsayici_sayfa.dart';
 import 'onboarding_sayfasi.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashSayfasi extends StatefulWidget {
   const SplashSayfasi({super.key});
@@ -16,106 +20,128 @@ class SplashSayfasi extends StatefulWidget {
 }
 
 class _SplashSayfasiState extends State<SplashSayfasi> {
+  Timer? _zamanlayici;
+
   @override
   void initState() {
     super.initState();
-    // 3 saniye sonra Onboarding'e geç
-    Timer(const Duration(milliseconds: 3500), () {
-      if (mounted) {
-        final onboardingTamamlandi = servisBulucu<SharedPreferences>().getBool('onboarding_tamamlandi') ?? false;
+    _zamanlayici = Timer(const Duration(milliseconds: 2200), _devamEt);
+  }
 
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => 
-              onboardingTamamlandi ? const AnaKapsayiciSayfa() : const OnboardingSayfasi(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
-            transitionDuration: const Duration(milliseconds: 800),
-          ),
-        );
-      }
-    });
+  @override
+  void dispose() {
+    _zamanlayici?.cancel();
+    super.dispose();
+  }
+
+  void _devamEt() {
+    if (!mounted) return;
+    final onboardingTamamlandi =
+        servisBulucu<SharedPreferences>().getBool('onboarding_tamamlandi') ??
+        false;
+
+    Navigator.of(context).pushReplacement(
+      SolunmaGecis(
+        sayfa:
+            onboardingTamamlandi
+                ? const AnaKapsayiciSayfa()
+                : const OnboardingSayfasi(),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: UygulamaRenkleri.arkaPlan,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Logo Alanı
-            Container(
-              width: 160,
-              height: 160,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: UygulamaRenkleri.anaRenk.withOpacity(0.1),
-                boxShadow: [
-                  BoxShadow(
-                    color: UygulamaRenkleri.anaRenk.withOpacity(0.2),
-                    blurRadius: 40,
-                    spreadRadius: 2,
+      body: AuroraArkaPlan(
+        yogunluk: 1.3,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                    width: 128,
+                    height: 128,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: UygulamaRenkleri.anaRenk.withValues(alpha: 0.5),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: UygulamaRenkleri.anaRenk.withValues(
+                            alpha: 0.45,
+                          ),
+                          blurRadius: 60,
+                          spreadRadius: -6,
+                        ),
+                        BoxShadow(
+                          color: UygulamaRenkleri.vurguRenk.withValues(
+                            alpha: 0.25,
+                          ),
+                          blurRadius: 80,
+                          spreadRadius: -10,
+                          offset: const Offset(-10, -10),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/ikon/app_icon_v3.png',
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  )
+                  .animate()
+                  .fadeIn(duration: 500.ms)
+                  .scale(
+                    begin: const Offset(0.8, 0.8),
+                    duration: 700.ms,
+                    curve: AppMotion.bouncy,
                   ),
-                ],
-              ),
-              child: Image.asset(
-                'assets/ikon/app_icon.png',
-                fit: BoxFit.contain,
-              ),
-            )
-            .animate()
-            .scale(duration: 1.seconds, curve: Curves.easeOutBack)
-            .shimmer(delay: 1200.ms, duration: 1500.ms, color: UygulamaRenkleri.vurguRenk),
-
-            const SizedBox(height: 40),
-
-            // Uygulama Adı
-            Text(
-              UygulamaMetinleri.uygulamaAdi,
-              style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                color: Colors.white,
-                letterSpacing: 4,
-                fontWeight: FontWeight.w900,
-              ),
-            )
-            .animate()
-            .fadeIn(delay: 500.ms, duration: 800.ms)
-            .slideY(begin: 0.3, end: 0, curve: Curves.easeOutQuad),
-
-            const SizedBox(height: 12),
-
-            // Slogan
-            Text(
-              UygulamaMetinleri.slogan.toUpperCase(),
-              style: const TextStyle(
-                color: UygulamaRenkleri.vurguRenk,
-                letterSpacing: 3,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-            .animate()
-            .fadeIn(delay: 1000.ms, duration: 800.ms),
-            
-            const SizedBox(height: 100),
-            
-            // Yükleme Çizgisi
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 100),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  backgroundColor: Colors.white.withOpacity(0.05),
-                  color: UygulamaRenkleri.anaRenk,
-                  minHeight: 2,
+              const SizedBox(height: AppSpacing.xl),
+              ShaderMask(
+                    shaderCallback:
+                        (r) => const LinearGradient(
+                          colors: [
+                            UygulamaRenkleri.anaRenkAcik,
+                            UygulamaRenkleri.vurguRenk,
+                          ],
+                        ).createShader(r),
+                    child: Text(
+                      UygulamaMetinleri.uygulamaAdi,
+                      style: UygulamaTemasi.baslikFontu(
+                        fontSize: 38,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                  )
+                  .animate()
+                  .fadeIn(delay: 300.ms, duration: 600.ms)
+                  .slideY(begin: 0.2, curve: AppMotion.standart),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                UygulamaMetinleri.slogan,
+                style: TextStyle(
+                  color: context.metinIkincil,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.3,
                 ),
-              ),
-            ).animate().fadeIn(delay: 1500.ms),
-          ],
+              ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
+              const SizedBox(height: AppSpacing.xxl),
+              SizedBox(
+                width: 120,
+                child: ClipRRect(
+                  borderRadius: AppRadius.tamRadius,
+                  child: const LinearProgressIndicator(minHeight: 3),
+                ),
+              ).animate().fadeIn(delay: 900.ms),
+            ],
+          ),
         ),
       ),
     );

@@ -19,13 +19,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('HOS GELDINIZ'), findsOneWidget);
-      expect(find.text('SONRAKI'), findsOneWidget);
+      expect(find.text("Kapak Olsun'a hoş geldin"), findsOneWidget);
+      expect(find.text('Devam'), findsOneWidget);
 
       await tester.drag(find.byType(PageView), const Offset(-350, 0));
       await tester.pumpAndSettle();
 
-      expect(find.text('JUDGE SECIN'), findsOneWidget);
+      expect(find.text('Hakemini seç'), findsOneWidget);
     });
 
     testWidgets('reaches last page and shows start button', (tester) async {
@@ -44,8 +44,8 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(-350, 0));
       await tester.pumpAndSettle();
 
-      expect(find.text('ZAFERE ULASIN'), findsOneWidget);
-      expect(find.text('BASLAYALIM'), findsOneWidget);
+      expect(find.text('Kapış ve paylaş'), findsOneWidget);
+      expect(find.text('Hadi Başlayalım'), findsOneWidget);
     });
   });
 }

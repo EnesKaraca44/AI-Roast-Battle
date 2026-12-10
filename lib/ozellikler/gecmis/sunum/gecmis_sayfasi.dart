@@ -1,18 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../cekirdek/sabitler/renkler.dart';
+import 'package:hive/hive.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../cekirdek/sabitler/metinler.dart';
+import '../../../cekirdek/sabitler/renkler.dart';
 import '../../../cekirdek/servisler/gecmis_servisi.dart';
 import '../../../cekirdek/servisler/servis_kayit.dart';
-import '../../../cekirdek/tasarim/tokenlar.dart';
-import '../../../cekirdek/tasarim/cam_kart_v2.dart';
-import '../../../cekirdek/tasarim/bos_ekran.dart';
 import '../../../cekirdek/tasarim/app_buton.dart';
+import '../../../cekirdek/tasarim/arka_plan.dart';
+import '../../../cekirdek/tasarim/bolum_basligi.dart';
+import '../../../cekirdek/tasarim/bos_ekran.dart';
+import '../../../cekirdek/tasarim/cam_kart_v2.dart';
 import '../../../cekirdek/tasarim/durum_banner.dart';
-import '../../roast/veri/roast_model.dart';
-import '../../../cekirdek/servisler/istatistik_servisi.dart';
+import '../../../cekirdek/tasarim/haptik.dart';
+import '../../../cekirdek/tasarim/tokenlar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../kapsayici/sunum/ana_kapsayici_sayfa.dart';
+import '../../roast/veri/roast_model.dart';
+
+String _zamanFormat(DateTime tarih, AppLocalizations l10n) {
+  final fark = DateTime.now().difference(tarih);
+  if (fark.inMinutes < 1) return l10n.gecmisAzOnce;
+  if (fark.inMinutes < 60) return l10n.gecmisDakikaOnce(fark.inMinutes);
+  if (fark.inHours < 24) return l10n.gecmisSaatOnce(fark.inHours);
+  if (fark.inDays < 7) return l10n.gecmisGunOnce(fark.inDays);
+  String iki(int n) => n.toString().padLeft(2, '0');
+  return '${iki(tarih.day)}.${iki(tarih.month)}.${tarih.year}';
+}
 
 class GecmisSayfasi extends StatefulWidget {
   const GecmisSayfasi({super.key});
@@ -22,113 +37,278 @@ class GecmisSayfasi extends StatefulWidget {
 }
 
 class _GecmisSayfasiState extends State<GecmisSayfasi> {
-  List<RoastModel> _gecmis = [];
-  bool _yukleniyor = true;
+  final GecmisServisi _servis = servisBulucu<GecmisServisi>();
+  final TextEditingController _aramaKontrol = TextEditingController();
+  String _arama = '';
+  bool _sadeceFavoriler = false;
+
+  /// Kaydırılarak silinen kayıtlar; Dismissible'ın ağaçtan anında
+  /// çıkması için kalıcı silme tamamlanmadan önce gizlenir.
+  final Set<String> _gizlenen = {};
 
   @override
-  void initState() {
-    super.initState();
-    _verileriYukle();
+  void dispose() {
+    _aramaKontrol.dispose();
+    super.dispose();
   }
 
-  Future<void> _verileriYukle() async {
-    final veriler = await servisBulucu<GecmisServisi>().tumGecmis();
-    if (mounted) {
-      setState(() {
-        _gecmis = veriler;
-        _yukleniyor = false;
-      });
-    }
+  List<RoastModel> _filtrele(List<RoastModel> tum) {
+    final q = _arama.trim().toLowerCase();
+    return tum.where((r) {
+      if (_gizlenen.contains(r.id)) return false;
+      if (_sadeceFavoriler && !r.favori) return false;
+      if (q.isEmpty) return true;
+      return r.metin.toLowerCase().contains(q) ||
+          r.karakter.toLowerCase().contains(q);
+    }).toList();
   }
 
   void _gecmisiTemizle() {
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: UygulamaRenkleri.yuzey,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.lgRadius),
-        title: Text(l10n.gecmisTemizleBaslik, style: const TextStyle(fontWeight: FontWeight.bold)),
-        content: Text(l10n.gecmisTemizleAciklama, style: const TextStyle(color: Colors.white70)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.iptal, style: const TextStyle(color: Colors.white70)),
+      builder:
+          (ctx) => AlertDialog(
+            icon: const Icon(
+              Icons.delete_sweep_rounded,
+              color: UygulamaRenkleri.hata,
+              size: 32,
+            ),
+            title: Text(l10n.gecmisTemizleBaslik),
+            content: Text(
+              l10n.gecmisTemizleAciklama,
+              textAlign: TextAlign.center,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.iptal),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: UygulamaRenkleri.hata,
+                ),
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await _servis.temizle();
+                  if (mounted) {
+                    DurumBanner.goster(
+                      context,
+                      mesaj: l10n.gecmisTemizlendi,
+                      tip: DurumBannerTip.basari,
+                    );
+                  }
+                },
+                child: Text(l10n.gecmisTemizleOnay),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await servisBulucu<GecmisServisi>().temizle();
-              setState(() => _gecmis = []);
-              if (mounted) {
-                DurumBanner.goster(context, mesaj: l10n.gecmisTemizlendi, tip: DurumBannerTip.basari);
-              }
-            },
-            child: Text(l10n.gecmisTemizleOnay, style: const TextStyle(color: UygulamaRenkleri.hata, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
     );
+  }
+
+  Future<void> _sil(RoastModel roast) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _gizlenen.add(roast.id));
+    await _servis.sil(roast.id);
+    Haptik.mediumImpact();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.gecmisSilindi),
+          margin: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            96,
+          ),
+          action: SnackBarAction(
+            label: l10n.gecmisGeriAl,
+            onPressed: () async {
+              await _servis.kaydet(roast);
+              if (mounted) setState(() => _gizlenen.remove(roast.id));
+            },
+          ),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      backgroundColor: UygulamaRenkleri.arkaPlan,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(l10n.gecmisBaslik, style: const TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
-        centerTitle: true,
-        actions: [
-          if (_gecmis.isNotEmpty)
-            IconButton(
-              onPressed: _gecmisiTemizle,
-              icon: const Icon(Icons.delete_outline, color: Colors.white54),
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-            child: _SavageMeter(),
-          ),
-          Expanded(
-            child: _yukleniyor
-                ? const Center(child: CircularProgressIndicator(color: UygulamaRenkleri.anaRenk))
-                : _gecmis.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            BosEkran(
-                              ikon: Icons.history_rounded,
-                              baslik: l10n.gecmisBosBaslik,
-                              aciklama: l10n.gecmisBosAciklama,
-                            ),
-                            const SizedBox(height: AppSpacing.lg),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 40),
-                              child: AppButon(
-                                metin: l10n.gecmisHemenBasla,
-                                ikon: Icons.add_rounded,
-                                onTap: () => Navigator.pop(context),
+      body: AuroraArkaPlan(
+        ustRenk: UygulamaRenkleri.neonPembe,
+        yogunluk: 0.7,
+        child: SafeArea(
+          bottom: false,
+          child: ValueListenableBuilder<Box>(
+            valueListenable: _servis.dinleyici,
+            builder:
+                (context, _, __) => FutureBuilder<List<RoastModel>>(
+                  future: _servis.tumGecmis(),
+                  builder: (context, snap) {
+                    if (!snap.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final tum = snap.data!;
+                    final liste = _filtrele(tum);
+                    return CustomScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: SayfaBasligi(
+                            baslik: l10n.gecmisBaslik,
+                            altBaslik:
+                                tum.isEmpty
+                                    ? null
+                                    : l10n.gecmisAltBaslik(tum.length),
+                            aksiyonlar: [
+                              if (tum.isNotEmpty)
+                                YuvarlakIkonButon(
+                                  ikon: Icons.delete_sweep_outlined,
+                                  ipucu: l10n.gecmisTemizleBaslik,
+                                  onTap: _gecmisiTemizle,
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (tum.isEmpty)
+                          SliverFillRemaining(
+                            hasScrollBody: false,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.altNavBosluk,
+                              ),
+                              child: BosEkran(
+                                ikon: Icons.history_rounded,
+                                renk: UygulamaRenkleri.neonPembe,
+                                baslik: l10n.gecmisBosBaslik,
+                                aciklama: l10n.gecmisBosAciklama,
+                                aksiyon: SizedBox(
+                                  width: 220,
+                                  child: AppButon(
+                                    metin: l10n.gecmisHemenBasla,
+                                    ikon: Icons.local_fire_department_rounded,
+                                    onTap:
+                                        () => AnaKapsayiciSayfa.sekmeyeGit(
+                                          context,
+                                          0,
+                                        ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: AppSpacing.sayfaPadding,
-                        itemCount: _gecmis.length,
-                        itemBuilder: (context, index) {
-                          final roast = _gecmis[index];
-                          return _GecmisKarti(roast: roast, index: index);
+                          )
+                        else ...[
+                          SliverToBoxAdapter(child: _filtreAlani(l10n, tum)),
+                          if (liste.isEmpty)
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.altNavBosluk,
+                                ),
+                                child: BosEkran(
+                                  ikon: Icons.search_off_rounded,
+                                  baslik: l10n.gecmisSonucYok,
+                                ),
+                              ),
+                            )
+                          else
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.lg - 4,
+                                AppSpacing.xs,
+                                AppSpacing.lg - 4,
+                                AppSpacing.altNavBosluk,
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: liste.length,
+                                separatorBuilder:
+                                    (_, __) =>
+                                        const SizedBox(height: AppSpacing.sm),
+                                itemBuilder: (context, index) {
+                                  final roast = liste[index];
+                                  return _GecmisKarti(
+                                    key: ValueKey(roast.id),
+                                    roast: roast,
+                                    index: index,
+                                    onSil: () => _sil(roast),
+                                    onFavori:
+                                        () => _servis.favoriDegistir(roast.id),
+                                  );
+                                },
+                              ),
+                            ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _filtreAlani(AppLocalizations l10n, List<RoastModel> tum) {
+    final favoriSayisi = tum.where((r) => r.favori).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg - 4,
+        0,
+        AppSpacing.lg - 4,
+        AppSpacing.xs,
+      ),
+      child: Column(
+        children: [
+          TextField(
+            controller: _aramaKontrol,
+            onChanged: (v) => setState(() => _arama = v),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.gecmisAra,
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon:
+                  _arama.isEmpty
+                      ? null
+                      : IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 20),
+                        onPressed: () {
+                          _aramaKontrol.clear();
+                          setState(() => _arama = '');
                         },
                       ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              ChoiceChip(
+                label: Text(l10n.gecmisFiltreTumu),
+                selected: !_sadeceFavoriler,
+                onSelected: (_) => setState(() => _sadeceFavoriler = false),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              ChoiceChip(
+                avatar: Icon(
+                  Icons.star_rounded,
+                  size: 16,
+                  color:
+                      _sadeceFavoriler
+                          ? UygulamaRenkleri.altin
+                          : context.metinIkincil,
+                ),
+                label: Text('${l10n.gecmisFiltreFavoriler} ($favoriSayisi)'),
+                selected: _sadeceFavoriler,
+                onSelected: (_) => setState(() => _sadeceFavoriler = true),
+              ),
+            ],
           ),
         ],
       ),
@@ -139,78 +319,134 @@ class _GecmisSayfasiState extends State<GecmisSayfasi> {
 class _GecmisKarti extends StatelessWidget {
   final RoastModel roast;
   final int index;
+  final VoidCallback onSil;
+  final VoidCallback onFavori;
 
-  const _GecmisKarti({required this.roast, required this.index});
-
-  String _zamanFormat(DateTime tarih, AppLocalizations l10n) {
-    final fark = DateTime.now().difference(tarih);
-    if (fark.inMinutes < 1) return l10n.gecmisAzOnce;
-    if (fark.inMinutes < 60) return l10n.gecmisDakikaOnce(fark.inMinutes);
-    if (fark.inHours < 24) return l10n.gecmisSaatOnce(fark.inHours);
-    if (fark.inDays < 7) return l10n.gecmisGunOnce(fark.inDays);
-    return '${tarih.day}.${tarih.month}.${tarih.year}';
-  }
+  const _GecmisKarti({
+    super.key,
+    required this.roast,
+    required this.index,
+    required this.onSil,
+    required this.onFavori,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final modRenk = roast.mod.contains('ovgu') ? UygulamaRenkleri.vurguRenk : UygulamaRenkleri.anaRenk;
+    final ovgu = roast.mod == UygulamaMetinleri.modOvgulu;
+    final modRenk =
+        ovgu ? UygulamaRenkleri.vurguRenk : UygulamaRenkleri.anaRenkAcik;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: GestureDetector(
+    return Dismissible(
+      key: ValueKey('dismiss_${roast.id}'),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onSil(),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: AppSpacing.lg),
+        decoration: BoxDecoration(
+          color: UygulamaRenkleri.hata.withValues(alpha: 0.18),
+          borderRadius: AppRadius.lgRadius,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.gecmisSil,
+              style: const TextStyle(
+                color: UygulamaRenkleri.hata,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            const Icon(Icons.delete_outline_rounded, color: UygulamaRenkleri.hata),
+          ],
+        ),
+      ),
+      child: CamKartV2(
         onTap: () {
-          HapticFeedback.selectionClick();
+          Haptik.selectionClick();
           _detayGoster(context);
         },
-        child: CamKartV2(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    UygulamaMetinleri.karakterIkonu(roast.karakter),
-                    color: UygulamaMetinleri.karakterRengi(roast.karakter),
-                    size: 20,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                KarakterAvatar(
+                  ikon: UygulamaMetinleri.karakterIkonu(roast.karakter),
+                  renk: UygulamaMetinleri.karakterRengi(roast.karakter),
+                  boyut: 36,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        roast.karakter,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        _zamanFormat(roast.tarih, l10n),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.metinUcuncul,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      roast.karakter.toUpperCase(),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.white54),
-                      overflow: TextOverflow.ellipsis,
+                ),
+                Rozet(metin: roast.mod, renk: modRenk),
+                IconButton(
+                  tooltip:
+                      roast.favori
+                          ? l10n.gecmisFavoriCikar
+                          : l10n.gecmisFavoriEkle,
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    Haptik.selectionClick();
+                    onFavori();
+                  },
+                  icon: AnimatedSwitcher(
+                    duration: AppMotion.normal,
+                    transitionBuilder:
+                        (c, a) => ScaleTransition(scale: a, child: c),
+                    child: Icon(
+                      roast.favori
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      key: ValueKey(roast.favori),
+                      color:
+                          roast.favori
+                              ? UygulamaRenkleri.altin
+                              : context.metinUcuncul,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: modRenk.withAlpha(30),
-                      borderRadius: AppRadius.tamRadius,
-                    ),
-                    child: Text(
-                      roast.mod.toUpperCase(),
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: modRenk, letterSpacing: 1),
-                    ),
-                  ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              roast.metin,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                color: context.metinBirincil.withValues(alpha: 0.9),
+                height: 1.5,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                roast.metin,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, color: Colors.white70, height: 1.4),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                _zamanFormat(roast.tarih, l10n),
-                style: const TextStyle(fontSize: 13, color: Colors.white54),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ).animate().fadeIn(delay: Duration(milliseconds: 50 * index), duration: AppMotion.normal),
+      ),
+    ).animate().fadeIn(
+      delay: Duration(milliseconds: 40 * (index.clamp(0, 10))),
+      duration: AppMotion.normal,
     );
   }
 
@@ -218,161 +454,118 @@ class _GecmisKarti extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => DraggableScrollableSheet(
-        initialChildSize: 0.65,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        builder: (_, controller) => Container(
-          decoration: BoxDecoration(
-            color: UygulamaRenkleri.yuzey,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
-          ),
-          child: ListView(
-            controller: controller,
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  decoration: BoxDecoration(color: Colors.white54, borderRadius: AppRadius.tamRadius),
-                ),
-              ),
-              Row(
-                children: [
-                  Icon(
-                    UygulamaMetinleri.karakterIkonu(roast.karakter),
-                    color: UygulamaMetinleri.karakterRengi(roast.karakter),
-                    size: 28,
+      useSafeArea: true,
+      builder:
+          (sheetCtx) => DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.6,
+            minChildSize: 0.4,
+            maxChildSize: 0.92,
+            builder:
+                (_, controller) => ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg - 4,
+                    0,
+                    AppSpacing.lg - 4,
+                    AppSpacing.xl,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(roast.karakter.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1)),
-                      Text(_zamanFormat(roast.tarih, l10n), style: const TextStyle(fontSize: 12, color: Colors.white70)),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SelectableText(
-                roast.metin,
-                style: const TextStyle(fontSize: 16, color: Colors.white, height: 1.6),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              AppButon(
-                metin: l10n.gecmisKopyala,
-                ikon: Icons.copy_rounded,
-                stil: AppButonStil.ikincil,
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: roast.metin));
-                  Navigator.pop(context);
-                  DurumBanner.goster(context, mesaj: l10n.gecmisPanoyaKopyalandi, tip: DurumBannerTip.basari);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SavageMeter extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final stats = servisBulucu<IstatistikServisi>();
-    final progress = stats.seviyeIlerleme;
-
-    return CamKartV2(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    stats.unvan.toUpperCase(),
-                    style: const TextStyle(
-                      color: UygulamaRenkleri.anaRenk,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    stats.gunlukLimitDolduMu
-                        ? "KALAN HAK: ${stats.kalanHak} • YENILENME: ${stats.yenilenmeyeKalanYazi}"
-                        : "KALAN HAK: ${stats.kalanHak}",
-                    style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs + 2),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(13),
-                  borderRadius: AppRadius.tamRadius,
-                  border: Border.all(color: Colors.white.withAlpha(18)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.local_fire_department_rounded, color: UygulamaRenkleri.neonTuruncu, size: 14),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Text(
-                      '${stats.toplamRoast} KAPAK',
-                      style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w900),
+                    Row(
+                      children: [
+                        KarakterAvatar(
+                          ikon: UygulamaMetinleri.karakterIkonu(roast.karakter),
+                          renk: UygulamaMetinleri.karakterRengi(roast.karakter),
+                          boyut: 48,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                roast.karakter,
+                                style: Theme.of(sheetCtx).textTheme.titleLarge,
+                              ),
+                              Text(
+                                '${roast.mod} · ${_zamanFormat(roast.tarih, l10n)}',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: sheetCtx.metinIkincil,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.lg - 4),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      decoration: BoxDecoration(
+                        color: sheetCtx.yuzeyAcikRengi,
+                        borderRadius: AppRadius.lgRadius,
+                      ),
+                      child: SelectableText(
+                        roast.metin,
+                        style: const TextStyle(fontSize: 16.5, height: 1.6),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg - 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppButon(
+                            metin: l10n.gecmisKopyala,
+                            ikon: Icons.copy_rounded,
+                            stil: AppButonStil.ikincil,
+                            yukseklik: 50,
+                            onTap: () {
+                              Clipboard.setData(
+                                ClipboardData(text: roast.metin),
+                              );
+                              Navigator.pop(sheetCtx);
+                              DurumBanner.goster(
+                                context,
+                                mesaj: l10n.gecmisPanoyaKopyalandi,
+                                tip: DurumBannerTip.basari,
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: AppButon(
+                            metin: l10n.gecmisPaylas,
+                            ikon: Icons.ios_share_rounded,
+                            yukseklik: 50,
+                            onTap: () {
+                              SharePlus.instance.share(
+                                ShareParams(
+                                  text:
+                                      '“${roast.metin}”\n— ${roast.karakter} · #KapakOlsun',
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppButon(
+                      metin: l10n.gecmisSil,
+                      ikon: Icons.delete_outline_rounded,
+                      stil: AppButonStil.tehlike,
+                      yukseklik: 50,
+                      onTap: () {
+                        Navigator.pop(sheetCtx);
+                        onSil();
+                      },
                     ),
                   ],
                 ),
-              ),
-            ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          Stack(
-            children: [
-              Container(
-                height: 8,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(13),
-                  borderRadius: AppRadius.tamRadius,
-                ),
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) => AnimatedContainer(
-                  duration: AppMotion.cokYavas,
-                  curve: AppMotion.standart,
-                  height: 8,
-                  width: constraints.maxWidth * progress,
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadius.tamRadius,
-                    gradient: const LinearGradient(
-                      colors: [UygulamaRenkleri.anaRenk, UygulamaRenkleri.vurguRenk],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: UygulamaRenkleri.anaRenk.withAlpha(125),
-                        blurRadius: 12,
-                        spreadRadius: -2,
-                      ),
-                    ],
-                  ),
-                ).animate().shimmer(delay: 1.seconds, duration: 2.seconds),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

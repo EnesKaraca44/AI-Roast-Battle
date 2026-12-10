@@ -16,9 +16,12 @@ class YuklemeIskeleti extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final karanlik = context.karanlikMi;
     return Shimmer.fromColors(
-      baseColor: UygulamaRenkleri.yuzeyAcik,
-      highlightColor: UygulamaRenkleri.koyuGri,
+      baseColor:
+          karanlik ? UygulamaRenkleri.yuzeyAcik : UygulamaRenkleri.acikYuzeyAcik,
+      highlightColor:
+          karanlik ? UygulamaRenkleri.yuzeyUst : UygulamaRenkleri.acikYuzey,
       child: Container(
         width: genislik,
         height: yukseklik,
