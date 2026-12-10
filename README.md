@@ -76,6 +76,17 @@ Uygulama, Türk pop kültürünün ve dünya edebiyatının en vurucu isimlerini
    firebase deploy --only functions
    ```
 
+   Maliyet kontrolü için proxy şu ortam değişkenlerini okur (`functions/.env` dosyasına yazılabilir):
+
+   | Değişken | Varsayılan | Açıklama |
+   | --- | --- | --- |
+   | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Kullanılan model |
+   | `MAX_OUTPUT_TOKENS` | `2048` | Tek cevabın üst sınırı (düşünme token'ları dahil) |
+   | `DAILY_LIMIT_PER_USER` | `5` | Kullanıcı başına 24 saatteki başarılı istek |
+   | `GLOBAL_DAILY_LIMIT` | `2000` | Tüm kullanıcılar için günlük (UTC) toplam; `0` = sınırsız |
+
+   Kullanıcılar hesap açmaz; sınırlar uygulamanın otomatik anonim Firebase kimliğine göre tutulur.
+
 4. **Uygulamayı Başlatın:**
    Uygulamayı backend URL'inizle çalıştırmayı unutmayın:
    ```bash

@@ -115,6 +115,8 @@ class GeminiRoastServisi implements RoastServisi {
             ? 'HTTP $kod ${hata['status'] ?? ''}: ${hata['message'] ?? ''}'
             : 'HTTP $kod: ${hata ?? response.body}';
     final tip = switch (kod) {
+      // Sunucu tarafındaki günlük hak sınırı (proxy düz metin döndürür).
+      429 when hata == 'Daily limit reached' => RoastHataTipi.gunlukLimit,
       429 || 503 => RoastHataTipi.servisYogun,
       504 => RoastHataTipi.zamanAsimi,
       _ => RoastHataTipi.apiHatasi,

@@ -88,3 +88,41 @@ test('callGeminiWithRetry gives up after the retry delays run out', async () => 
   assert.equal(result.status, 503);
   assert.equal(fake.count(), 3);
 });
+
+test('resolveDailyUsage keeps count inside the 24h window', () => {
+  const now = 1_000_000_000;
+  const r = _internal.resolveDailyUsage({ windowStartMs: now - 60_000, count: 3, now });
+  assert.deepEqual(r, { windowStartMs: now - 60_000, count: 3 });
+});
+
+test('resolveDailyUsage resets after 24h or for a new user', () => {
+  const now = 1_000_000_000;
+  const day = 24 * 60 * 60 * 1000;
+  assert.deepEqual(_internal.resolveDailyUsage({ windowStartMs: now - day, count: 5, now }), { windowStartMs: now, count: 0 });
+  assert.deepEqual(_internal.resolveDailyUsage({ now }), { windowStartMs: now, count: 0 });
+});
+
+test('utcDayKey formats the UTC date', () => {
+  assert.equal(_internal.utcDayKey(Date.UTC(2026, 11, 10, 23, 59)), '2026-12-10');
+});
+
+test('buildUpstreamPayload caps output and drops unknown config', () => {
+  const contents = [{ parts: [{ text: 'hi' }] }];
+  const out = _internal.buildUpstreamPayload({
+    contents,
+    generationConfig: { maxOutputTokens: 999999, temperature: 2, responseMimeType: 'application/json' },
+    tools: [{}],
+  });
+  assert.deepEqual(out, {
+    contents,
+    generationConfig: { maxOutputTokens: _internal.MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' },
+  });
+});
+
+test('buildUpstreamPayload works without generationConfig', () => {
+  const contents = [{ parts: [{ text: 'hi' }] }];
+  assert.deepEqual(_internal.buildUpstreamPayload({ contents }), {
+    contents,
+    generationConfig: { maxOutputTokens: _internal.MAX_OUTPUT_TOKENS },
+  });
+});
